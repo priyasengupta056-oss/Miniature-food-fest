@@ -1,0 +1,199 @@
+@import "tailwindcss";
+
+:root {
+  --color-cherry: #201A19;
+  --color-coral: #EF624B;
+  --color-butter: #F4CE65;
+  --color-cream: #F5EBD6;
+  --color-chocolate: #34231F;
+  --color-ivory: #FFF9EE;
+}
+
+@layer base {
+  html {
+    font-family: "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
+    background-color: var(--color-ivory);
+    color: var(--color-cherry);
+    scroll-behavior: smooth;
+    scroll-padding-top: 4.5rem;
+  }
+
+  a,
+  button,
+  input,
+  select,
+  textarea {
+    touch-action: manipulation;
+    -webkit-tap-highlight-color: rgba(239, 98, 75, 0.16);
+  }
+
+  h1, h2, h3, .font-editorial {
+    font-family: "Fraunces", Georgia, serif;
+  }
+
+  .font-bengali {
+    font-family: "Noto Serif Bengali", Georgia, serif;
+  }
+}
+
+/* Smooth GPU-composited editorial animations */
+@keyframes floatSlow {
+  0%, 100% {
+    transform: translate3d(0, 0, 0) rotate(0deg);
+  }
+  50% {
+    transform: translate3d(0, -10px, 0) rotate(2deg);
+  }
+}
+
+@keyframes floatAlt {
+  0%, 100% {
+    transform: translate3d(0, 0, 0) rotate(0deg);
+  }
+  50% {
+    transform: translate3d(0, 9px, 0) rotate(-2.5deg);
+  }
+}
+
+@keyframes editorialMarquee {
+  0% {
+    transform: translate3d(0, 0, 0);
+  }
+  100% {
+    transform: translate3d(-50%, 0, 0);
+  }
+}
+
+.animate-float-slow {
+  animation: floatSlow 6.5s ease-in-out infinite;
+}
+
+.animate-float-alt {
+  animation: floatAlt 7.8s ease-in-out infinite;
+}
+
+@keyframes dishPopIn {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, 22px, 0) scale(0.9);
+  }
+  65% {
+    opacity: 1;
+    transform: translate3d(0, -4px, 0) scale(1.02);
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+@keyframes dishTextReveal {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, 14px, 0);
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@keyframes dishKenBurns {
+  0% {
+    transform: scale(1);
+  }
+  100% {
+    transform: scale(1.09);
+  }
+}
+
+@keyframes dishProgressBar {
+  0% {
+    transform: scaleX(0);
+  }
+  100% {
+    transform: scaleX(1);
+  }
+}
+
+.animate-editorial-marquee {
+  animation: editorialMarquee 36s linear infinite;
+}
+
+.animate-editorial-marquee:hover {
+  animation-play-state: paused;
+}
+
+@keyframes circleFade {
+  0% {
+    opacity: 0;
+    transform: scale(0.82) rotate(-5deg);
+  }
+  50% {
+    opacity: 0.6;
+    transform: scale(1.04) rotate(2deg);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1) rotate(0deg);
+  }
+}
+
+.animate-circle-fade {
+  animation: circleFade 850ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.animate-dish-text {
+  animation: dishTextReveal 560ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.animate-dish-kenburns {
+  animation: dishKenBurns 3.4s ease-out forwards;
+}
+
+.animate-dish-progress {
+  transform-origin: left center;
+  animation: dishProgressBar 2.8s linear forwards;
+}
+
+/* Reveal utility (opacity & transform only) */
+.reveal-base {
+  opacity: 0;
+  transform: translate3d(0, 22px, 0);
+  transition: opacity 640ms cubic-bezier(0.16, 1, 0.3, 1),
+    transform 640ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.reveal-visible {
+  opacity: 1;
+  transform: translate3d(0, 0, 0);
+}
+
+/* Hide horizontal scrollbar on mobile filter strips */
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  .animate-float-slow,
+  .animate-float-alt,
+  .animate-editorial-marquee,
+  .animate-dish-pop,
+  .animate-dish-text,
+  .animate-dish-kenburns,
+  .animate-dish-progress {
+    animation: none !important;
+  }
+  .reveal-base {
+    opacity: 1;
+    transform: none;
+    transition: none;
+  }
+}

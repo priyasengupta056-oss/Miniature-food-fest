@@ -1,0 +1,6 @@
+{
+  "name": "Great Indian Miniature Food Festival — Kolkata 2027",
+  "description": "Miniature Food Carnival 2027 – Festival of Colours in Kolkata, March 2027. 60 miniature food stalls, 11 Indian singers, and 5 festive nights of food, music, and spring colours.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
