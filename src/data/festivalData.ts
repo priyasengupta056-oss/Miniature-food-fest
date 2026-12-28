@@ -77,6 +77,8 @@ export const IMAGES = {
   miniFoodCartGlow: '/assets/carnival/mini_food_cart_glow.jpg',
   miniChaatFlatlay: '/assets/carnival/mini_chaat_flatlay.jpg',
   kolkataFolkFoodArt: '/src/assets/images/kolkata_folk_food_art_1797933944300.jpg',
+  // Official Mukh e Rochok transparent teardrop pin logo
+  mukheRochokLogo: '/assets/carnival/mukhe_rochok_pin.png',
   // All-India mouth-watering regional dishes
   indiaPunjabi: '/src/assets/images/india_punjabi_feast_1797938708619.jpg',
   indiaNepali: '/src/assets/images/india_nepali_momos_1797938708622.jpg',
@@ -322,8 +324,9 @@ export const DEFAULT_CONFIG: FestivalConfig = {
   singersTotal: 6,
   datesStatus: 'Exact March Dates Coming Soon',
   timingsStatus: '5 Festive Nights · Miniature Food & Spring Colours',
-  venueName: 'Taltala Ground (Near South City Mall, Kolkata)',
-  mapsDestination: 'Taltala Ground, Near South City Mall, Kolkata, West Bengal',
+  venueName: 'City Square Ground / Clock Tower Ground (Action Area I, New Town)',
+  mapsDestination:
+    'City Square Ground, HFM5+2C6, BG Block, Action Area I, New Town, Kolkata, West Bengal 700163, India',
   ticketsLive: false,
   ticketPartnerName: 'Official Ticket Booking Partner (Coming Soon)',
   ticketPartnerUrl: '',
@@ -740,7 +743,7 @@ export const NAV_PRIMARY_LINKS = [
   { label: 'Food Stalls', href: '#food-gallery' },
   { label: 'Concert', href: '#concert' },
   { label: 'Passes', href: '#tickets' },
-  { label: 'Venue', href: '#how-to-reach' },
+  { label: 'Find Us', href: '#how-to-reach' },
   { label: 'Contact', href: '#contact' },
 ];
 
@@ -753,15 +756,320 @@ export const ALL_SECTION_LINKS = [
   { label: 'Concert', href: '#concert' },
   { label: 'Concert Enquiries', href: '#concert-enquiries' },
   { label: 'Tickets', href: '#tickets' },
-  { label: 'How to Reach', href: '#how-to-reach' },
+  { label: 'How to Reach Us', href: '#how-to-reach' },
   { label: 'Contact Us', href: '#contact' },
 ];
 
-const STORAGE_KEY = 'gimff_kolkata_config_v10';
+export const EVENT_DESTINATION = {
+  eventName: 'Mukhe Rochok – Miniature Food Festival',
+  venueTitle: 'City Square Ground / Clock Tower Ground',
+  shortVenue: 'City Square Ground, New Town, Kolkata',
+  address: 'HFM5+2C6, BG Block, Action Area I, New Town, Kolkata, West Bengal 700163, India',
+  plusCode: 'HFM5+2C6',
+  // Verified from Open Location Code 7MJCHFM5+2C6 (BG Block, Action Area I, New Town)
+  lat: 22.582538,
+  lng: 88.458516,
+} as const;
+
+export type LandmarkCategory =
+  | 'event'
+  | 'monument'
+  | 'mall'
+  | 'hotel'
+  | 'park'
+  | 'convention';
+
+export interface NewTownLandmark {
+  id: string;
+  order: number;
+  name: string;
+  shortLabel: string;
+  roleLabel: string;
+  category: LandmarkCategory;
+  addressNote: string;
+  lat: number;
+  lng: number;
+  isMainEvent?: boolean;
+}
+
+// Coordinates verified against OpenStreetMap Overpass elements & Open Location Codes in New Town, Kolkata
+export const NEW_TOWN_LANDMARKS: NewTownLandmark[] = [
+  {
+    id: 'city-square-ground',
+    order: 1,
+    name: 'City Square Ground',
+    shortLabel: 'City Square Ground',
+    roleLabel: 'MAIN EVENT LOCATION',
+    category: 'event',
+    addressNote: 'HFM5+2C6, BG Block, Action Area I, New Town, Kolkata 700163',
+    lat: 22.582538,
+    lng: 88.458516,
+    isMainEvent: true,
+  },
+  {
+    id: 'new-town-clock-tower',
+    order: 2,
+    name: 'New Town Clock Tower',
+    shortLabel: 'Clock Tower',
+    roleLabel: 'Historic Square Landmark',
+    category: 'monument',
+    addressNote: 'Action Area I Plaza (HFJ5+JHM), New Town, Kolkata',
+    lat: 22.581588,
+    lng: 88.458922,
+  },
+  {
+    id: 'central-shopping-mall',
+    order: 3,
+    name: 'Central Shopping Mall',
+    shortLabel: 'Central Mall',
+    roleLabel: 'Shopping Landmark',
+    category: 'mall',
+    addressNote: 'Action Area I (adjacent to BG Block), New Town, Kolkata',
+    lat: 22.583026,
+    lng: 88.458709,
+  },
+  {
+    id: 'axis-mall',
+    order: 4,
+    name: 'Axis Mall',
+    shortLabel: 'Axis Mall',
+    roleLabel: 'Shopping & Dining Hub',
+    category: 'mall',
+    addressNote: 'Biswa Bangla Sarani, Action Area I, New Town, Kolkata',
+    lat: 22.57956,
+    lng: 88.459921,
+  },
+  {
+    id: 'novotel-kolkata',
+    order: 5,
+    name: 'Novotel Kolkata Hotel & Residences',
+    shortLabel: 'Novotel Kolkata',
+    roleLabel: 'Hospitality Landmark',
+    category: 'hotel',
+    addressNote: 'Biswa Bangla Sarani, Action Area I, New Town, Kolkata',
+    lat: 22.579708,
+    lng: 88.461675,
+  },
+  {
+    id: 'biswa-bangla-gate',
+    order: 6,
+    name: 'Biswa Bangla Gate / New Town Gate',
+    shortLabel: 'Biswa Bangla Gate',
+    roleLabel: 'Iconic Archway Landmark',
+    category: 'monument',
+    addressNote: 'Narkel Bagan Crossing, Biswa Bangla Sarani, New Town',
+    lat: 22.578635,
+    lng: 88.471811,
+  },
+  {
+    id: 'biswa-bangla-convention-centre',
+    order: 7,
+    name: 'Biswa Bangla Convention Centre',
+    shortLabel: 'Convention Centre',
+    roleLabel: 'Convention & Exhibition Hub',
+    category: 'convention',
+    addressNote: 'Biswa Bangla Sarani, Action Area I, New Town, Kolkata',
+    lat: 22.582197,
+    lng: 88.474547,
+  },
+  {
+    id: 'eco-park',
+    order: 8,
+    name: 'Eco Park',
+    shortLabel: 'Eco Park',
+    roleLabel: 'Major Urban Park (North)',
+    category: 'park',
+    addressNote: 'Biswa Bangla Sarani, Action Area II, New Town, Kolkata',
+    lat: 22.602214,
+    lng: 88.466388,
+  },
+];
+
+export interface ApproachRoadCorridor {
+  id: 'south' | 'north' | 'east' | 'west';
+  zoneLabel: string;
+  corridorName: string;
+  originLabel: string;
+  color: string;
+  coordinates: [number, number][];
+}
+
+// Verified OpenStreetMap road-network driving geometry via OSRM converging on City Square Ground (22.582538, 88.458516)
+export const KOLKATA_APPROACH_ROADS: ApproachRoadCorridor[] = [
+  {
+    id: 'south',
+    zoneLabel: 'South Kolkata',
+    corridorName: 'EM Bypass · Maa / Chingrighata · Biswa Bangla Sarani',
+    originLabel: 'Jadavpur (South Kolkata)',
+    color: '#D93829',
+    coordinates: [
+      [22.49567, 88.3706],
+      [22.49183, 88.37231],
+      [22.4914, 88.37321],
+      [22.49201, 88.37464],
+      [22.49345, 88.37527],
+      [22.49432, 88.37668],
+      [22.49321, 88.37867],
+      [22.49279, 88.38181],
+      [22.4918, 88.38301],
+      [22.49171, 88.38555],
+      [22.49305, 88.38888],
+      [22.49758, 88.39569],
+      [22.50085, 88.39706],
+      [22.50336, 88.40054],
+      [22.51065, 88.40178],
+      [22.5139, 88.40164],
+      [22.52779, 88.39493],
+      [22.54706, 88.3993],
+      [22.54846, 88.40012],
+      [22.55114, 88.40342],
+      [22.55233, 88.40565],
+      [22.55297, 88.40891],
+      [22.55501, 88.41148],
+      [22.5579, 88.4119],
+      [22.5598, 88.41396],
+      [22.57731, 88.42328],
+      [22.58312, 88.43295],
+      [22.58038, 88.43813],
+      [22.58021, 88.44117],
+      [22.58183, 88.45261],
+      [22.58135, 88.45746],
+      [22.58285, 88.45778],
+      [22.582538, 88.458516],
+    ],
+  },
+  {
+    id: 'north',
+    zoneLabel: 'North Kolkata',
+    corridorName: 'Nagerbazar · VIP Road · Biswa Bangla Sarani',
+    originLabel: 'Dum Dum / Nagerbazar (North Kolkata)',
+    color: '#B45309',
+    coordinates: [
+      [22.62211, 88.40826],
+      [22.62282, 88.41424],
+      [22.62018, 88.41347],
+      [22.61978, 88.41709],
+      [22.61867, 88.41826],
+      [22.61878, 88.42103],
+      [22.61753, 88.42073],
+      [22.61672, 88.41992],
+      [22.61477, 88.42028],
+      [22.61082, 88.42686],
+      [22.60804, 88.42526],
+      [22.60723, 88.42659],
+      [22.60469, 88.42557],
+      [22.60396, 88.43219],
+      [22.60495, 88.43455],
+      [22.60405, 88.43625],
+      [22.59544, 88.44711],
+      [22.58786, 88.45875],
+      [22.58676, 88.45867],
+      [22.58695, 88.45672],
+      [22.58396, 88.45643],
+      [22.58372, 88.45794],
+      [22.58285, 88.45778],
+      [22.582538, 88.458516],
+    ],
+  },
+  {
+    id: 'east',
+    zoneLabel: 'East Kolkata',
+    corridorName: 'Action Area III · Biswa Bangla Gate · Action Area I',
+    originLabel: 'Action Area III (East New Town)',
+    color: '#0F766E',
+    coordinates: [
+      [22.5666, 88.51467],
+      [22.5615, 88.51237],
+      [22.55913, 88.51309],
+      [22.5533, 88.51116],
+      [22.55357, 88.51012],
+      [22.55821, 88.49559],
+      [22.56314, 88.48634],
+      [22.56447, 88.4847],
+      [22.56774, 88.48175],
+      [22.57205, 88.4801],
+      [22.57535, 88.47979],
+      [22.57636, 88.47919],
+      [22.57713, 88.4782],
+      [22.58017, 88.46278],
+      [22.58111, 88.46297],
+      [22.58066, 88.46152],
+      [22.58107, 88.45905],
+      [22.58256, 88.45936],
+      [22.582538, 88.458516],
+    ],
+  },
+  {
+    id: 'west',
+    zoneLabel: 'West Kolkata',
+    corridorName: 'Howrah Bridge · Central Ave · Salt Lake · New Town',
+    originLabel: 'Howrah Station (West Kolkata)',
+    color: '#1D4ED8',
+    coordinates: [
+      [22.58281, 88.3424],
+      [22.58246, 88.34327],
+      [22.586, 88.34448],
+      [22.58667, 88.34206],
+      [22.58443, 88.34952],
+      [22.58339, 88.3501],
+      [22.58722, 88.35173],
+      [22.58536, 88.37469],
+      [22.58043, 88.38763],
+      [22.57984, 88.39506],
+      [22.57972, 88.39799],
+      [22.58074, 88.40097],
+      [22.58085, 88.4051],
+      [22.58498, 88.41187],
+      [22.58347, 88.41846],
+      [22.58555, 88.42214],
+      [22.57926, 88.42645],
+      [22.58314, 88.43308],
+      [22.58038, 88.43813],
+      [22.58021, 88.44117],
+      [22.58183, 88.45261],
+      [22.58135, 88.45746],
+      [22.58285, 88.45778],
+      [22.582538, 88.458516],
+    ],
+  },
+];
+
+export type GoogleTravelMode = 'driving' | 'transit' | 'two-wheeler';
+
+export const MUKHE_ROCHOK_DIRECTIONS_URL =
+  'https://www.google.com/maps/dir/?api=1&destination=HFM5%2B2C6%2C%20BG%20Block%2C%20Action%20Area%20I%2C%20New%20Town%2C%20Kolkata%2C%20West%20Bengal%20700163&travelmode=driving';
+
+const STORAGE_KEY = 'gimff_kolkata_config_v11';
+
+export function buildGoogleMapsDirectionsUrl({
+  origin,
+  destination = EVENT_DESTINATION.address,
+  travelMode = 'driving',
+}: {
+  origin?: string;
+  destination?: string;
+  travelMode?: GoogleTravelMode;
+} = {}): string {
+  const dest =
+    destination.trim() ||
+    `${EVENT_DESTINATION.venueTitle}, ${EVENT_DESTINATION.address}`;
+  const modeParam = travelMode === 'two-wheeler' ? 'driving' : travelMode;
+  const params = new URLSearchParams({
+    api: '1',
+    destination: dest,
+    travelmode: modeParam,
+  });
+  if (origin && origin.trim()) {
+    params.set('origin', origin.trim());
+  }
+  return `https://www.google.com/maps/dir/?${params.toString()}`;
+}
 
 export function buildMapsUrl(destination: string): string {
-  const dest = destination.trim() || 'Taltala Ground, Near South City Mall, Kolkata, West Bengal';
-  return `https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(dest).replace(/%20/g, '+')}`;
+  const dest =
+    destination.trim() ||
+    `${EVENT_DESTINATION.venueTitle}, ${EVENT_DESTINATION.address}`;
+  return buildGoogleMapsDirectionsUrl({ destination: dest, travelMode: 'driving' });
 }
 
 export function buildWhatsAppUrl(phoneNumber: string, text: string): string {

@@ -1,8 +1,7 @@
 import { useEffect, useState } from 'react';
-import { CheckCircle2, Mail, MapPin, MessageCircle, Navigation, Phone } from 'lucide-react';
+import { CheckCircle2, Mail, MessageCircle, Phone } from 'lucide-react';
 import {
   ALL_SECTION_LINKS,
-  buildMapsUrl,
   buildWhatsAppUrl,
   CONTACT_TOPICS,
   ContactTopic,
@@ -41,8 +40,6 @@ export function VenueContactFooter({
     setSubmitted(null);
   }, [activeEnquiryType]);
 
-  const mapsUrl = buildMapsUrl(config.mapsDestination);
-
   const contactWhatsApp = buildWhatsAppUrl(
     config.whatsappNumber,
     `Namaskar! I would like to enquire about the Great Indian Miniature Food Festival Kolkata (March 2027) regarding: ${activeEnquiryType}.`,
@@ -73,78 +70,6 @@ export function VenueContactFooter({
 
   return (
     <>
-      {/* VENUE & HOW TO REACH */}
-      <section
-        id="how-to-reach"
-        className="bg-[#F5EBD6] text-[#201A19] border-b border-[#34231F]/15"
-      >
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 sm:py-24">
-          <Reveal>
-            <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 sm:gap-8 items-stretch">
-              <div className="lg:col-span-7 bg-[#FFF9EE] border border-[#34231F]/18 p-5 sm:p-10 flex flex-col justify-between">
-                <div>
-                  <p className="text-xs font-bold tracking-[0.18em] uppercase text-[#EF624B]">
-                    How to Reach Us
-                  </p>
-                  <h2 className="mt-2 font-editorial font-black text-[clamp(2rem,4vw,3.1rem)] leading-tight text-[#201A19]">
-                    Come, Let&apos;s Meet in Kolkata!
-                  </h2>
-
-                  <div className="mt-6 sm:mt-8 pt-5 sm:pt-6 border-t border-[#34231F]/18">
-                    <div className="flex items-center gap-2 text-xs font-bold tracking-[0.12em] uppercase text-[#34231F]/80">
-                      <MapPin className="w-4 h-4 text-[#EF624B]" aria-hidden="true" />
-                      <span>Kolkata Carnival Venue</span>
-                    </div>
-                    <h3 className="mt-2 font-editorial text-2xl sm:text-3xl font-bold text-[#201A19]">
-                      {config.venueName}
-                    </h3>
-                    <p className="mt-2 text-sm sm:text-base font-medium text-[#34231F]">
-                      {config.city} · {config.monthYear} · {config.datesStatus}
-                    </p>
-                  </div>
-                </div>
-
-                <div className="mt-6 sm:mt-8 pt-5 sm:pt-6 border-t border-[#34231F]/18 flex flex-col sm:flex-row sm:items-center gap-3 sm:gap-4">
-                  <a
-                    href={mapsUrl}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="w-full sm:w-auto min-h-[48px] inline-flex items-center justify-center gap-2.5 px-7 py-3.5 text-xs sm:text-sm font-bold tracking-[0.08em] uppercase bg-[#EF624B] hover:bg-[#d9513b] text-[#FFF9EE] transition-colors whitespace-nowrap"
-                  >
-                    <Navigation className="w-4 h-4" aria-hidden="true" />
-                    <span>Get Directions</span>
-                  </a>
-                  <p className="text-xs text-[#34231F]/80 text-center sm:text-left">
-                    Opens Google Maps directly for Kolkata navigation.
-                  </p>
-                </div>
-              </div>
-
-              <div className="lg:col-span-5 relative min-h-[280px] overflow-hidden bg-[#FFF9EE] border border-[#34231F]/20">
-                <SafeEditorialImage
-                  src={IMAGES.miniFoodCartGlow}
-                  alt="Glowing miniature food stall pavilion welcoming families in Kolkata"
-                  cursorLabel="Venue"
-                  className="lg:h-full"
-                />
-                <div
-                  aria-hidden="true"
-                  className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#201A19]/88 via-transparent to-transparent"
-                />
-                <div className="absolute bottom-5 left-5 right-5">
-                  <p className="text-[11px] font-bold tracking-[0.14em] uppercase text-[#F4CE65]">
-                    South Kolkata · Near South City Mall
-                  </p>
-                  <p className="mt-1 font-editorial text-lg font-bold text-[#FFF9EE]">
-                    Taltala Ground · Easy Metro, Cab &amp; Family Parking Access
-                  </p>
-                </div>
-              </div>
-            </div>
-          </Reveal>
-        </div>
-      </section>
-
       {/* CONTACT & REGISTRATION FORM */}
       <section
         id="contact"

@@ -13,6 +13,7 @@ interface HeroSectionProps {
   onExploreFood: () => void;
   onDiscoverConcert: () => void;
   onBookTickets: () => void;
+  onFindUs: () => void;
 }
 
 const CIRCLE_SQUARE_ROWS = [
@@ -74,6 +75,7 @@ export function HeroSection({
   onExploreFood,
   onDiscoverConcert,
   onBookTickets,
+  onFindUs,
 }: HeroSectionProps) {
   const plateRef = useRef<HTMLDivElement>(null);
   const sideCardRef = useRef<HTMLDivElement>(null);
@@ -223,13 +225,22 @@ export function HeroSection({
             </div>
 
             {/* Event Venue & Dates Bar */}
-            <p className="mt-5 sm:mt-6 pt-4 sm:pt-5 border-t border-[#34231F]/15 text-xs sm:text-[13px] text-[#34231F] leading-relaxed">
-              <span className="font-bold text-[#201A19]">Venue:</span> {config.venueName}
-              <span className="mx-2 text-[#EF624B]" aria-hidden="true">
-                ·
-              </span>
-              <span>{config.datesStatus}</span>
-            </p>
+            <div className="mt-5 sm:mt-6 pt-4 sm:pt-5 border-t border-[#34231F]/15 text-xs sm:text-[13px] text-[#34231F] leading-relaxed flex flex-wrap items-center gap-x-2 gap-y-1.5">
+              <p>
+                <span className="font-bold text-[#201A19]">Venue:</span> {config.venueName}
+                <span className="mx-2 text-[#EF624B]" aria-hidden="true">
+                  ·
+                </span>
+                <span>{config.datesStatus}</span>
+              </p>
+              <button
+                type="button"
+                onClick={onFindUs}
+                className="font-extrabold uppercase tracking-[0.06em] text-[#EF624B] hover:text-[#201A19] underline underline-offset-4 cursor-pointer whitespace-nowrap"
+              >
+                Find Us on Map →
+              </button>
+            </div>
           </div>
 
           {/* Right Bright Joyful Culinary Collage */}

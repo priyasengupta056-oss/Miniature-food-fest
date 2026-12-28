@@ -178,6 +178,70 @@
   scrollbar-width: none;
 }
 
+@keyframes mukheMarkerPulse {
+  0% {
+    transform: scale(0.95);
+    opacity: 0.78;
+  }
+  70% {
+    transform: scale(1.48);
+    opacity: 0;
+  }
+  100% {
+    transform: scale(1.48);
+    opacity: 0;
+  }
+}
+
+.mukhe-marker-pulse {
+  animation: mukheMarkerPulse 2.4s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+}
+
+.mukhe-leaflet-popup .leaflet-popup-content-wrapper {
+  background: #FFF9EE;
+  color: #201A19;
+  border: 2px solid #D93829;
+  border-radius: 14px;
+  padding: 0;
+  box-shadow: 0 18px 40px -10px rgba(32, 26, 25, 0.35);
+}
+
+.mukhe-leaflet-popup .leaflet-popup-content {
+  margin: 0;
+  width: auto !important;
+}
+
+.mukhe-leaflet-popup .leaflet-popup-tip {
+  background: #FFF9EE;
+  border-left: 2px solid #D93829;
+  border-bottom: 2px solid #D93829;
+}
+
+.mukhe-leaflet-popup .leaflet-popup-close-button {
+  color: #34231F !important;
+  font-size: 18px !important;
+  top: 6px !important;
+  right: 8px !important;
+}
+
+.mukhe-landmark-popup .leaflet-popup-content-wrapper {
+  background: #FFF9EE;
+  color: #201A19;
+  border: 1.5px solid rgba(52, 35, 31, 0.25);
+  border-radius: 12px;
+  padding: 0;
+  box-shadow: 0 14px 30px -8px rgba(32, 26, 25, 0.28);
+}
+
+.mukhe-landmark-popup .leaflet-popup-content {
+  margin: 0;
+  width: auto !important;
+}
+
+.mukhe-landmark-popup .leaflet-popup-tip {
+  background: #FFF9EE;
+}
+
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
@@ -186,9 +250,11 @@
   .animate-float-alt,
   .animate-editorial-marquee,
   .animate-dish-pop,
+  .animate-circle-fade,
   .animate-dish-text,
   .animate-dish-kenburns,
-  .animate-dish-progress {
+  .animate-dish-progress,
+  .mukhe-marker-pulse {
     animation: none !important;
   }
   .reveal-base {

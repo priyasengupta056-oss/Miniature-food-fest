@@ -125,7 +125,7 @@ export function AllIndiaFlavoursSection() {
                 <div className="mt-5 pt-4 border-t border-[#34231F]/15 flex flex-wrap items-center gap-x-4 gap-y-1 text-xs font-semibold text-[#34231F]/80">
                   <span>Region: {activeDish.regionTag}</span>
                   <span aria-hidden="true">·</span>
-                  <span>Served Hot &amp; Miniature at Taltala Ground</span>
+                  <span>Served Hot &amp; Miniature at City Square Ground, New Town</span>
                 </div>
               </div>
 
