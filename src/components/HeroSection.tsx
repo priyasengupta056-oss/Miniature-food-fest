@@ -6,13 +6,7 @@ import {
   MARQUEE_STRIP,
   MINIATURE_GALLERY_STRIP,
 } from '../data/festivalData';
-import {
-  MiniatureHandiIllustration,
-  MiniatureJalebiIllustration,
-  MiniatureKulhadIllustration,
-  MiniaturePuchkaIllustration,
-  SafeEditorialImage,
-} from './EditorialPrimitives';
+import { SafeEditorialImage } from './EditorialPrimitives';
 
 interface HeroSectionProps {
   config: FestivalConfig;
@@ -153,20 +147,6 @@ export function HeroSection({
           backgroundSize: '84px 84px',
         }}
       />
-
-      {/* Playful Floating Miniature Food SVG Accents */}
-      <div
-        aria-hidden="true"
-        className="pointer-events-none hidden md:block absolute top-16 right-[5%] w-20 h-20 animate-float-slow z-20"
-      >
-        <MiniaturePuchkaIllustration className="w-full h-full" />
-      </div>
-      <div
-        aria-hidden="true"
-        className="pointer-events-none hidden xl:block absolute top-[52%] left-[2%] w-18 h-18 animate-float-alt z-20"
-      >
-        <MiniatureKulhadIllustration className="w-full h-full" />
-      </div>
 
       <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-5 pb-10 sm:pt-12 sm:pb-16">
         {/* Top Editorial Issue Line */}
@@ -330,19 +310,6 @@ export function HeroSection({
                 </div>
               </div>
 
-              {/* Floating SVG Vignettes */}
-              <div
-                aria-hidden="true"
-                className="hidden sm:block absolute -bottom-8 right-6 w-16 h-16 animate-float-alt pointer-events-none z-30"
-              >
-                <MiniatureJalebiIllustration className="w-full h-full" />
-              </div>
-              <div
-                aria-hidden="true"
-                className="hidden sm:block absolute top-10 -right-3 w-16 h-16 animate-float-slow pointer-events-none z-30"
-              >
-                <MiniatureHandiIllustration className="w-full h-full" />
-              </div>
             </div>
           </div>
         </div>
