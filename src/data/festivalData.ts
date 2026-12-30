@@ -77,14 +77,10 @@ export const IMAGES = {
   miniFoodCartGlow: '/assets/carnival/mini_food_cart_glow.jpg',
   miniChaatFlatlay: '/assets/carnival/mini_chaat_flatlay.jpg',
   kolkataFolkFoodArt: '/src/assets/images/kolkata_folk_food_art_1797933944300.jpg',
-  // Official Mukh e Rochok transparent teardrop pin logo
+  // Official Mukh e Rochok uploaded circular emblem logo
+  officialLogo: '/assets/aistudio/Screenshot_2026-12-24_155012_56d6f697.png',
+  // Official Mukh e Rochok transparent teardrop pin logo for map marker
   mukheRochokLogo: '/assets/carnival/mukhe_rochok_pin.png',
-  // Official Mukh e Rochok round carnival logo
-  mukhERochokRoundLogo: '/assets/carnival/mukh_e_rochok_logo.png',
-  // Bespoke evening carnival atmosphere scenes
-  carnivalFoodAlley: '/src/assets/images/carnival_food_alley_glow_1798625295650.jpg',
-  carnivalHeroNight: '/src/assets/images/carnival_hero_night_mela_1798625295827.jpg',
-  carnivalConcertLights: '/src/assets/images/carnival_concert_stage_lights_1798625295357.jpg',
   // All-India mouth-watering regional dishes
   indiaPunjabi: '/src/assets/images/india_punjabi_feast_1797938708619.jpg',
   indiaNepali: '/src/assets/images/india_nepali_momos_1797938708622.jpg',
@@ -254,11 +250,10 @@ export const MINIATURE_GALLERY_STRIP: GalleryStripItem[] = [
   },
   {
     id: 'gal-calcutta',
-    image: IMAGES.kolkataFolkFoodArt,
-    title: '',
-    caption: '',
-    hideCaption: true,
-    alt: 'Illustrated Kolkata folk culinary artwork with Howrah Bridge, tram, taxi, rickshaw, and street food dishes',
+    image: IMAGES.bengaliThali,
+    title: 'Bengali Kansa Thali',
+    caption: 'Classic Kolkata flavours in miniature',
+    alt: 'Traditional Bengali kansa brass thali with puffed luchis, kosha mangsho, and fish fry',
   },
 ];
 
@@ -320,7 +315,7 @@ export const DEFAULT_SINGERS: SingerProfile[] = [
 ];
 
 export const DEFAULT_CONFIG: FestivalConfig = {
-  name: 'MUKH এ ROCHOK – MINIATURE FOOD FESTIVAL',
+  name: 'Mukh এ Rochok',
   tagline: 'Chhoto Chhoto Khabar, Boro Boro Anondo!',
   taglineEnglish: 'Little bites, big happiness!',
   city: 'Kolkata, West Bengal, India',
@@ -744,13 +739,30 @@ export const CONTACT_TOPICS = [
 
 export type ContactTopic = (typeof CONTACT_TOPICS)[number];
 
+export const BOOKING_STEPS = [
+  {
+    step: '01',
+    title: 'Choose Your Evening',
+    detail: 'Pick your preferred festival night or family group pass once booking opens in March 2027.',
+  },
+  {
+    step: '02',
+    title: 'Complete Online Checkout',
+    detail: 'Book securely through our official ticketing partner to receive your digital QR-code entry pass.',
+  },
+  {
+    step: '03',
+    title: 'Scan at Gate & Enjoy',
+    detail: 'Show your QR pass at City Square Ground, walk into the concerts, and pay per miniature tasting bite.',
+  },
+] as const;
+
 export const NAV_PRIMARY_LINKS = [
-  { label: 'Carnival', href: '#events' },
+  { label: 'About', href: '#events' },
   { label: 'Food Stalls', href: '#food-gallery' },
   { label: 'Concert', href: '#concert' },
-  { label: 'Passes', href: '#tickets' },
+  { label: 'Booking', href: '#tickets' },
   { label: 'Find Us', href: '#how-to-reach' },
-  { label: 'Contact', href: '#contact' },
 ];
 
 export const ALL_SECTION_LINKS = [

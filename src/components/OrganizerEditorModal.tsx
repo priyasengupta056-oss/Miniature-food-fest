@@ -165,7 +165,7 @@ export function OrganizerEditorModal({
                     type="checkbox"
                     checked={draft.ticketsLive}
                     onChange={(e) => setDraft({ ...draft, ticketsLive: e.target.checked })}
-                    className="w-4 h-4 accent-[#EF624B]"
+                    className="w-4 h-4 accent-[#B91C1C]"
                   />
                   <span>Activate Ticket Booking Portal (Live)</span>
                 </label>
@@ -211,7 +211,7 @@ export function OrganizerEditorModal({
                   className="p-4 bg-[#F5EBD6] border border-[#34231F]/20 grid grid-cols-1 sm:grid-cols-3 gap-3"
                 >
                   <div>
-                    <label className="block text-[11px] font-bold text-[#EF624B]">
+                    <label className="block text-[11px] font-bold text-[#B91C1C]">
                       {singer.slotLabel} — Artist Name
                     </label>
                     <input
@@ -272,7 +272,7 @@ export function OrganizerEditorModal({
               </button>
               <button
                 type="submit"
-                className="min-h-[42px] px-6 py-2.5 text-xs font-bold tracking-[0.06em] uppercase bg-[#EF624B] hover:bg-[#d9513b] text-[#FFF9EE] cursor-pointer"
+                className="min-h-[42px] px-6 py-2.5 text-xs font-bold tracking-[0.06em] uppercase bg-[#B91C1C] hover:bg-[#7A1215] text-[#FFF9EE] cursor-pointer"
               >
                 Save Changes
               </button>

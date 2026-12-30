@@ -75,10 +75,10 @@ export function SafeEditorialImage({
   if (errored || !src) {
     return (
       <div
-        className={`w-full h-full flex flex-col items-center justify-center bg-[#2A120E] text-[#F6E9CE] p-6 text-center ${className}`}
+        className={`w-full h-full flex flex-col items-center justify-center bg-[#34231F] text-[#F5EBD6] p-6 text-center ${className}`}
       >
-        <Utensils className="w-6 h-6 text-[#F5B838]" aria-hidden="true" />
-        <p className="mt-2 font-editorial text-lg font-bold text-[#FFF8EC]">{fallbackTitle}</p>
+        <Utensils className="w-6 h-6 text-[#F4CE65]" aria-hidden="true" />
+        <p className="mt-2 font-editorial text-lg font-bold text-[#FFF9EE]">{fallbackTitle}</p>
       </div>
     );
   }
@@ -159,12 +159,12 @@ export function CustomCursor() {
       aria-hidden="true"
       className={`pointer-events-none fixed top-0 left-0 z-[90] flex items-center justify-center rounded-full transition-[width,height,background-color,border-color] duration-150 ${
         label
-          ? 'w-16 h-16 bg-[#C51C1B] text-[#FFF8EC] border border-[#FFF8EC]/40 shadow-lg'
-          : 'w-7 h-7 border border-[#C51C1B]/70 bg-transparent'
+          ? 'w-16 h-16 bg-[#B91C1C] text-[#FFF9EE] border border-[#FFF9EE]/40 shadow-lg'
+          : 'w-7 h-7 border border-[#B91C1C]/70 bg-transparent'
       }`}
     >
       {label ? (
-        <span className="text-[10px] font-bold tracking-[0.12em] uppercase text-[#FFF8EC]">
+        <span className="text-[10px] font-bold tracking-[0.12em] uppercase text-[#FFF9EE]">
           {label}
         </span>
       ) : null}
@@ -176,17 +176,17 @@ export function CustomCursor() {
 export function MiniaturePuchkaIllustration({ className = '' }: { className?: string }) {
   return (
     <svg viewBox="0 0 96 96" fill="none" aria-hidden="true" className={className}>
-      <circle cx="48" cy="48" r="44" stroke="#F5B838" strokeWidth="1" strokeDasharray="3 4" opacity="0.45" />
+      <circle cx="48" cy="48" r="44" stroke="#F4CE65" strokeWidth="1" strokeDasharray="3 4" opacity="0.45" />
       {/* Brass shot cup */}
-      <path d="M32 52 H64 L59 80 H37 Z" fill="#F5B838" stroke="#1E0A08" strokeWidth="2" />
-      <ellipse cx="48" cy="52" rx="16" ry="4.5" fill="#D4A63B" stroke="#1E0A08" strokeWidth="2" />
+      <path d="M32 52 H64 L59 80 H37 Z" fill="#F4CE65" stroke="#201A19" strokeWidth="2" />
+      <ellipse cx="48" cy="52" rx="16" ry="4.5" fill="#D4A63B" stroke="#201A19" strokeWidth="2" />
       {/* Crisp miniature puchka sphere */}
-      <circle cx="48" cy="36" r="16" fill="#E8A948" stroke="#1E0A08" strokeWidth="2" />
+      <circle cx="48" cy="36" r="16" fill="#E8A948" stroke="#201A19" strokeWidth="2" />
       {/* Stuffed hollow opening */}
-      <ellipse cx="48" cy="25" rx="7" ry="4" fill="#2A120E" />
+      <ellipse cx="48" cy="25" rx="7" ry="4" fill="#34231F" />
       {/* Pomegranate & mint garnish */}
-      <circle cx="45" cy="24" r="2.2" fill="#C51C1B" />
-      <circle cx="51" cy="25" r="2" fill="#C51C1B" />
+      <circle cx="45" cy="24" r="2.2" fill="#B91C1C" />
+      <circle cx="51" cy="25" r="2" fill="#B91C1C" />
       <path d="M48 22 C52 15, 58 17, 54 22 Z" fill="#6BBF59" />
     </svg>
   );
@@ -196,15 +196,15 @@ export function MiniatureKulhadIllustration({ className = '' }: { className?: st
   return (
     <svg viewBox="0 0 96 96" fill="none" aria-hidden="true" className={className}>
       {/* Steam wisps */}
-      <path d="M40 24 C37 18, 43 13, 40 7" stroke="#F5B838" strokeWidth="1.8" strokeLinecap="round" opacity="0.8" />
-      <path d="M52 22 C49 16, 55 11, 52 5" stroke="#C51C1B" strokeWidth="1.8" strokeLinecap="round" opacity="0.85" />
+      <path d="M40 24 C37 18, 43 13, 40 7" stroke="#F4CE65" strokeWidth="1.8" strokeLinecap="round" opacity="0.8" />
+      <path d="M52 22 C49 16, 55 11, 52 5" stroke="#B91C1C" strokeWidth="1.8" strokeLinecap="round" opacity="0.85" />
       {/* Earthen clay kulhad */}
-      <path d="M29 36 H67 L59 80 H37 Z" fill="#C96A42" stroke="#1E0A08" strokeWidth="2" />
-      <ellipse cx="48" cy="36" rx="19" ry="5" fill="#F6E9CE" stroke="#1E0A08" strokeWidth="2" />
+      <path d="M29 36 H67 L59 80 H37 Z" fill="#C96A42" stroke="#201A19" strokeWidth="2" />
+      <ellipse cx="48" cy="36" rx="19" ry="5" fill="#F5EBD6" stroke="#201A19" strokeWidth="2" />
       <ellipse cx="48" cy="36.5" rx="14" ry="3.2" fill="#B57B4C" />
       {/* Traditional folk stripe */}
-      <path d="M33 53 Q48 57 63 53" stroke="#F5B838" strokeWidth="2" fill="none" />
-      <circle cx="48" cy="48" r="1.8" fill="#FFF8EC" />
+      <path d="M33 53 Q48 57 63 53" stroke="#F4CE65" strokeWidth="2" fill="none" />
+      <circle cx="48" cy="48" r="1.8" fill="#FFF9EE" />
     </svg>
   );
 }
@@ -212,21 +212,21 @@ export function MiniatureKulhadIllustration({ className = '' }: { className?: st
 export function MiniatureJalebiIllustration({ className = '' }: { className?: string }) {
   return (
     <svg viewBox="0 0 96 96" fill="none" aria-hidden="true" className={className}>
-      <circle cx="48" cy="48" r="38" fill="#2A120E" opacity="0.45" />
+      <circle cx="48" cy="48" r="38" fill="#34231F" opacity="0.45" />
       {/* Brass plate rim */}
-      <circle cx="48" cy="52" r="32" fill="#F5B838" stroke="#1E0A08" strokeWidth="2" />
-      <circle cx="48" cy="52" r="26" fill="#FFF8EC" stroke="#1E0A08" strokeWidth="1.2" opacity="0.9" />
+      <circle cx="48" cy="52" r="32" fill="#F4CE65" stroke="#201A19" strokeWidth="2" />
+      <circle cx="48" cy="52" r="26" fill="#FFF9EE" stroke="#201A19" strokeWidth="1.2" opacity="0.9" />
       {/* Golden spiral jalebi */}
       <path
         d="M48 52 C48 48, 54 48, 54 53 C54 60, 40 60, 40 51 C40 41, 59 41, 59 53 C59 66, 35 66, 35 51 C35 37, 62 36, 63 49"
-        stroke="#C51C1B"
+        stroke="#B91C1C"
         strokeWidth="4.2"
         strokeLinecap="round"
         fill="none"
       />
       <path
         d="M48 52 C48 48, 54 48, 54 53 C54 60, 40 60, 40 51 C40 41, 59 41, 59 53"
-        stroke="#F5B838"
+        stroke="#F4CE65"
         strokeWidth="1.5"
         strokeLinecap="round"
         fill="none"
@@ -239,19 +239,19 @@ export function MiniatureHandiIllustration({ className = '' }: { className?: str
   return (
     <svg viewBox="0 0 96 96" fill="none" aria-hidden="true" className={className}>
       {/* Steam */}
-      <path d="M44 22 C41 16, 47 11, 44 6" stroke="#F5B838" strokeWidth="1.6" strokeLinecap="round" opacity="0.75" />
-      <path d="M55 24 C52 18, 58 13, 55 8" stroke="#FFF8EC" strokeWidth="1.6" strokeLinecap="round" opacity="0.65" />
+      <path d="M44 22 C41 16, 47 11, 44 6" stroke="#F4CE65" strokeWidth="1.6" strokeLinecap="round" opacity="0.75" />
+      <path d="M55 24 C52 18, 58 13, 55 8" stroke="#FFF9EE" strokeWidth="1.6" strokeLinecap="round" opacity="0.65" />
       {/* Copper handi body */}
       <path
         d="M28 42 C24 62, 32 78, 48 78 C64 78, 72 62, 68 42 Z"
         fill="#D97A54"
-        stroke="#1E0A08"
+        stroke="#201A19"
         strokeWidth="2"
       />
       {/* Saffron rice mound */}
-      <path d="M31 42 C36 30, 60 30, 65 42 Z" fill="#F5B838" stroke="#1E0A08" strokeWidth="1.8" />
-      <ellipse cx="48" cy="42" rx="20" ry="5" fill="#C51C1B" stroke="#1E0A08" strokeWidth="2" />
-      <circle cx="46" cy="34" r="2.2" fill="#C51C1B" />
+      <path d="M31 42 C36 30, 60 30, 65 42 Z" fill="#F4CE65" stroke="#201A19" strokeWidth="1.8" />
+      <ellipse cx="48" cy="42" rx="20" ry="5" fill="#B91C1C" stroke="#201A19" strokeWidth="2" />
+      <circle cx="46" cy="34" r="2.2" fill="#B91C1C" />
       <path d="M49 32 C53 27, 57 29, 53 33 Z" fill="#6BBF59" />
     </svg>
   );

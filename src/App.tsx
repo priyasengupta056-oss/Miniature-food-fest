@@ -64,7 +64,7 @@ export default function App() {
   );
 
   return (
-    <div className="min-h-screen overflow-x-clip bg-[#FFF8EC] text-[#1E0A08] flex flex-col">
+    <div className="min-h-screen overflow-x-clip bg-[#FFF9EE] text-[#201A19] flex flex-col">
       <CustomCursor />
       <Navbar onBookTickets={handleBookTickets} />
 
@@ -75,6 +75,7 @@ export default function App() {
           onDiscoverConcert={handleDiscoverConcert}
           onBookTickets={handleBookTickets}
           onFindUs={handleVenueJump}
+          onNotifyMe={handleNotifyMe}
         />
 
         <EditorialIntroAndHighlights config={config} />
@@ -100,41 +101,41 @@ export default function App() {
         />
       </main>
 
-      {/* Phone-first thumb-friendly bottom quick-action bar */}
+      {/* Phone-first thumb-friendly bottom quick-action bar with floating Navigate CTA */}
       {!editorOpen && (
         <nav
           aria-label="Mobile Quick Actions"
-          className="sm:hidden fixed bottom-0 inset-x-0 z-40 bg-[#240908]/95 backdrop-blur-md border-t border-[#F5B838]/35 px-2.5 pt-2 pb-[calc(0.5rem+env(safe-area-inset-bottom))] grid grid-cols-4 gap-1.5 shadow-[0_-6px_24px_rgba(18,5,4,0.35)]"
+          className="sm:hidden fixed bottom-0 inset-x-0 z-40 bg-[#FFF9EE]/95 backdrop-blur-md border-t border-[#34231F]/20 px-2.5 pt-2 pb-[calc(0.5rem+env(safe-area-inset-bottom))] grid grid-cols-4 gap-1.5 shadow-[0_-4px_20px_rgba(32,26,25,0.1)]"
         >
           <button
             type="button"
             onClick={handleExploreFood}
-            className="min-h-[44px] inline-flex items-center justify-center gap-1 px-1.5 py-2 text-[11px] font-bold text-[#FFF8EC] bg-[#3A1210] border border-[#F5B838]/30 rounded-sm cursor-pointer whitespace-nowrap"
+            className="min-h-[44px] inline-flex items-center justify-center gap-1 px-1.5 py-2 text-[11px] font-bold text-[#201A19] bg-[#F5EBD6] border border-[#34231F]/20 rounded-lg cursor-pointer whitespace-nowrap"
           >
-            <Utensils className="w-3.5 h-3.5 text-[#F5B838] shrink-0" aria-hidden="true" />
+            <Utensils className="w-3.5 h-3.5 text-[#B91C1C] shrink-0" aria-hidden="true" />
             <span>Stalls</span>
           </button>
           <button
             type="button"
             onClick={handleVenueJump}
-            className="min-h-[44px] inline-flex items-center justify-center gap-1 px-1.5 py-2 text-[11px] font-bold text-[#FFF8EC] bg-[#3A1210] border border-[#F5B838]/30 rounded-sm cursor-pointer whitespace-nowrap"
+            className="min-h-[44px] inline-flex items-center justify-center gap-1 px-1.5 py-2 text-[11px] font-bold text-[#201A19] bg-[#F5EBD6] border border-[#34231F]/20 rounded-lg cursor-pointer whitespace-nowrap"
           >
-            <MapPin className="w-3.5 h-3.5 text-[#F5B838] shrink-0" aria-hidden="true" />
+            <MapPin className="w-3.5 h-3.5 text-[#B91C1C] shrink-0" aria-hidden="true" />
             <span>Find Us</span>
           </button>
           <a
             href={buildMapsUrl(config.mapsDestination)}
             target="_blank"
             rel="noopener noreferrer"
-            className="min-h-[44px] inline-flex items-center justify-center gap-1 px-1.5 py-2 text-[11px] font-extrabold text-[#FFF8EC] bg-[#B01716] border border-[#F5B838]/50 rounded-sm whitespace-nowrap"
+            className="min-h-[44px] inline-flex items-center justify-center gap-1 px-1.5 py-2 text-[11px] font-extrabold text-[#201A19] bg-[#F4CE65] border border-[#34231F]/25 rounded-lg whitespace-nowrap"
           >
-            <Navigation className="w-3.5 h-3.5 text-[#FDE8A5] shrink-0" aria-hidden="true" />
+            <Navigation className="w-3.5 h-3.5 text-[#7A1215] shrink-0" aria-hidden="true" />
             <span>Navigate</span>
           </a>
           <button
             type="button"
             onClick={handleBookTickets}
-            className="min-h-[44px] inline-flex items-center justify-center gap-1 px-1.5 py-2 text-[11px] font-black text-[#240908] bg-[#F5B838] rounded-sm cursor-pointer whitespace-nowrap"
+            className="min-h-[44px] inline-flex items-center justify-center gap-1 px-1.5 py-2 text-[11px] font-bold text-[#FFF9EE] bg-[#B91C1C] hover:bg-[#7A1215] transition-colors rounded-lg cursor-pointer whitespace-nowrap"
           >
             <Ticket className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
             <span>Tickets</span>
