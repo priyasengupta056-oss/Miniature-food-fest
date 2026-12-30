@@ -79,6 +79,12 @@ export const IMAGES = {
   kolkataFolkFoodArt: '/src/assets/images/kolkata_folk_food_art_1797933944300.jpg',
   // Official Mukh e Rochok transparent teardrop pin logo
   mukheRochokLogo: '/assets/carnival/mukhe_rochok_pin.png',
+  // Official Mukh e Rochok round carnival logo
+  mukhERochokRoundLogo: '/assets/carnival/mukh_e_rochok_logo.png',
+  // Bespoke evening carnival atmosphere scenes
+  carnivalFoodAlley: '/src/assets/images/carnival_food_alley_glow_1798625295650.jpg',
+  carnivalHeroNight: '/src/assets/images/carnival_hero_night_mela_1798625295827.jpg',
+  carnivalConcertLights: '/src/assets/images/carnival_concert_stage_lights_1798625295357.jpg',
   // All-India mouth-watering regional dishes
   indiaPunjabi: '/src/assets/images/india_punjabi_feast_1797938708619.jpg',
   indiaNepali: '/src/assets/images/india_nepali_momos_1797938708622.jpg',
@@ -314,7 +320,7 @@ export const DEFAULT_SINGERS: SingerProfile[] = [
 ];
 
 export const DEFAULT_CONFIG: FestivalConfig = {
-  name: 'GREAT INDIAN MINIATURE FOOD FESTIVAL',
+  name: 'MUKH এ ROCHOK – MINIATURE FOOD FESTIVAL',
   tagline: 'Chhoto Chhoto Khabar, Boro Boro Anondo!',
   taglineEnglish: 'Little bites, big happiness!',
   city: 'Kolkata, West Bengal, India',

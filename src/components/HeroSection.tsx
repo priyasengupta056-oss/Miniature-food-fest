@@ -1,12 +1,15 @@
 import { useEffect, useRef, useState } from 'react';
-import { ArrowDownRight, Ticket } from 'lucide-react';
+import { ArrowDownRight, MapPin, Music, Ticket } from 'lucide-react';
 import {
   FestivalConfig,
   IMAGES,
   MARQUEE_STRIP,
-  MINIATURE_GALLERY_STRIP,
 } from '../data/festivalData';
-import { SafeEditorialImage } from './EditorialPrimitives';
+import {
+  CarnivalAwningValance,
+  CarnivalConfetti,
+  CarnivalPennants,
+} from './CarnivalDecor';
 
 interface HeroSectionProps {
   config: FestivalConfig;
@@ -16,59 +19,13 @@ interface HeroSectionProps {
   onFindUs: () => void;
 }
 
-const CIRCLE_SQUARE_ROWS = [
-  [
-    {
-      id: 'tile-chaat',
-      order: 1,
-      src: IMAGES.miniChaatFlatlay,
-      alt: 'Colourful miniature Indian street chaat baskets and bright spice bowls',
-    },
-    {
-      id: 'tile-burgers',
-      order: 2,
-      src: IMAGES.miniBurgersHand,
-      alt: 'Hand holding a tiny cheeseburger above colourful miniature sliders',
-    },
-  ],
-  [
-    {
-      id: 'tile-cart',
-      order: 3,
-      src: IMAGES.miniFoodCartGlow,
-      alt: 'Glowing miniature street food cart with warm lights and snacks',
-    },
-    {
-      id: 'tile-calcutta',
-      order: 4,
-      src: IMAGES.kolkataFolkFoodArt,
-      alt: 'Kolkata culinary folk illustration with Howrah Bridge and miniature dishes',
-    },
-    {
-      id: 'tile-pastries',
-      order: 5,
-      src: IMAGES.miniPastriesPastel,
-      alt: 'Pastel studio display of jewel-like miniature desserts and cakes',
-    },
-  ],
-  [
-    {
-      id: 'tile-puchka',
-      order: 6,
-      src: IMAGES.heroPuchka,
-      alt: 'Crisp royal Kolkata puchkas topped with pomegranate and mint chutney',
-    },
-    {
-      id: 'tile-slider',
-      order: 7,
-      src: IMAGES.miniSliderBite,
-      alt: 'Fingertip miniature gourmet burger slider',
-    },
-  ],
-];
+const CREAM_HERO_ART_SRC = '/src/assets/images/cream_carnival_hero_art_1798629025241.jpg';
 
-const TOTAL_CIRCLE_TILES = 7;
-const FILL_CYCLE_STEPS = 14; // 0 = blank, 1..7 = slow fill, 8..13 = hold full
+// Strip price tags/numbers from marquee items inside the hero banner
+const HERO_MARQUEE_ITEMS = MARQUEE_STRIP.map((item) => ({
+  title: item.title,
+  sub: /₹|\d/.test(item.sub) ? 'Crisp & Tangy' : item.sub,
+}));
 
 export function HeroSection({
   config,
@@ -77,363 +34,240 @@ export function HeroSection({
   onBookTickets,
   onFindUs,
 }: HeroSectionProps) {
-  const plateRef = useRef<HTMLDivElement>(null);
-  const sideCardRef = useRef<HTMLDivElement>(null);
-  const [fillStep, setFillStep] = useState<number>(() => {
-    if (
-      typeof window !== 'undefined' &&
-      window.matchMedia('(prefers-reduced-motion: reduce)').matches
-    ) {
-      return TOTAL_CIRCLE_TILES;
-    }
-    return 1;
-  });
-  const [isCircleHovered, setIsCircleHovered] = useState(false);
+  const artParallaxRef = useRef<HTMLDivElement>(null);
+  const [entered, setEntered] = useState(false);
+
+  useEffect(() => {
+    const raf = window.requestAnimationFrame(() => setEntered(true));
+    return () => window.cancelAnimationFrame(raf);
+  }, []);
 
   useEffect(() => {
     if (
       typeof window === 'undefined' ||
       window.matchMedia('(prefers-reduced-motion: reduce)').matches ||
-      isCircleHovered
+      window.matchMedia('(pointer: coarse)').matches
     ) {
       return;
     }
 
-    const timer = window.setInterval(() => {
-      setFillStep((prev) => (prev + 1) % FILL_CYCLE_STEPS);
-    }, 900);
-
-    return () => window.clearInterval(timer);
-  }, [isCircleHovered]);
-
-  useEffect(() => {
-    if (
-      typeof window === 'undefined' ||
-      window.matchMedia('(prefers-reduced-motion: reduce)').matches
-    ) {
-      return;
-    }
-
-    let ticking = false;
-    const onScroll = () => {
-      if (ticking) return;
-      ticking = true;
-      window.requestAnimationFrame(() => {
-        ticking = false;
-        const y = Math.min(window.scrollY, 900);
-        if (plateRef.current) {
-          plateRef.current.style.transform = `translate3d(0, ${Math.round(y * 0.06)}px, 0)`;
-        }
-        if (sideCardRef.current) {
-          sideCardRef.current.style.transform = `translate3d(0, ${Math.round(y * -0.04)}px, 0)`;
+    let rafId = 0;
+    const onMove = (e: MouseEvent) => {
+      if (rafId) return;
+      rafId = window.requestAnimationFrame(() => {
+        rafId = 0;
+        const dx = (e.clientX / window.innerWidth - 0.5) * -10;
+        const dy = (e.clientY / window.innerHeight - 0.5) * -6;
+        if (artParallaxRef.current) {
+          artParallaxRef.current.style.transform = `translate3d(${dx.toFixed(1)}px, ${dy.toFixed(1)}px, 0)`;
         }
       });
     };
 
-    window.addEventListener('scroll', onScroll, { passive: true });
-    return () => window.removeEventListener('scroll', onScroll);
+    const onLeave = () => {
+      if (artParallaxRef.current) {
+        artParallaxRef.current.style.transform = 'translate3d(0, 0, 0)';
+      }
+    };
+
+    window.addEventListener('mousemove', onMove, { passive: true });
+    document.addEventListener('mouseleave', onLeave);
+    return () => {
+      window.removeEventListener('mousemove', onMove);
+      document.removeEventListener('mouseleave', onLeave);
+      if (rafId) window.cancelAnimationFrame(rafId);
+    };
   }, []);
 
   return (
     <section
       id="home"
-      className="relative overflow-hidden bg-[#F5EBD6] text-[#201A19] border-b border-[#34231F]/15"
+      aria-label="Mukh এ Rochok Carnival Food Festival"
+      className="relative overflow-hidden bg-gradient-to-b from-[#FFFDF8] via-[#FFF8EC] to-[#F6E9CE] text-[#1E0A08]"
     >
-      {/* Sunny editorial grid pattern */}
+      {/* Subtle warm radial glow in the cream paper backdrop */}
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute inset-0 opacity-[0.06]"
+        className="pointer-events-none absolute inset-0"
         style={{
-          backgroundImage:
-            'linear-gradient(to right, #34231F 1px, transparent 1px), linear-gradient(to bottom, #34231F 1px, transparent 1px)',
-          backgroundSize: '84px 84px',
+          background:
+            'radial-gradient(circle at 76% 42%, rgba(245, 184, 56, 0.16) 0%, rgba(255, 248, 236, 0) 52%), radial-gradient(circle at 18% 18%, rgba(197, 28, 27, 0.06) 0%, rgba(255, 248, 236, 0) 44%)',
         }}
       />
 
-      <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-5 pb-10 sm:pt-12 sm:pb-16">
-        {/* Top Editorial Issue Line */}
-        <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1.5 pb-4 sm:pb-5 border-b border-[#34231F]/15 text-[11px] sm:text-[13px] tracking-[0.06em] uppercase text-[#34231F]">
-          <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
-            <span className="font-extrabold text-[#EF624B]">{config.name}</span>
-            <span aria-hidden="true" className="hidden sm:inline">·</span>
-            <span className="font-semibold hidden sm:inline">Festival of Colours</span>
-          </div>
-          <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
-            <span className="font-semibold">{config.city}</span>
-            <span aria-hidden="true">·</span>
-            <span className="font-bold text-[#201A19]">{config.monthYear}</span>
-            <span aria-hidden="true" className="hidden sm:inline">·</span>
-            <span lang="bn" className="hidden sm:inline font-bengali normal-case tracking-normal text-sm font-bold text-[#EF624B]">
-              খাবার, গান আর রঙের উৎসব
-            </span>
-          </div>
-        </div>
+      {/* Festive swaying bunting along the top cream edge */}
+      <CarnivalPennants className="relative z-10 -mt-1 opacity-90" />
 
-        {/* Bright TasteCraft-inspired Hero Split */}
-        <div className="mt-6 sm:mt-8 lg:mt-10 grid grid-cols-1 lg:grid-cols-12 gap-8 sm:gap-10 lg:gap-8 items-center">
-          {/* Left Sunlit Typographic Column */}
-          <div className="lg:col-span-6 relative z-20">
-            <p className="text-[11px] sm:text-sm font-bold tracking-[0.16em] uppercase text-[#EF624B]">
-              The Little Food Universe · {config.monthYear}
+      {/* Gentle drifting festive confetti over the cream canvas */}
+      <CarnivalConfetti className="opacity-40" />
+
+      {/* Main cream editorial hero grid */}
+      <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-6 pb-10 sm:pt-8 sm:pb-14 lg:pt-10 lg:pb-16">
+        <div
+          className={`grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-center transition-all duration-700 ${
+            entered ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-3'
+          }`}
+        >
+          {/* Left column: clear event identity & details (no promising numbers or prices) */}
+          <div className="lg:col-span-5 text-left">
+            <p className="text-[11px] sm:text-xs font-extrabold tracking-[0.18em] uppercase text-[#A91214]">
+              Kolkata · {config.monthYear} · Festival of Colours
             </p>
 
-            <h1 className="mt-2.5 sm:mt-3 font-editorial font-black text-[clamp(2.4rem,9vw,5.4rem)] leading-[0.95] tracking-[-0.02em] text-[#EF624B] text-balance">
-              SMALL BITES.{' '}
-              <span className="block text-[#201A19] italic font-black mt-1">
-                BIG MAGIC.
-              </span>
+            <h1 className="mt-3 font-editorial font-black text-[clamp(2.4rem,5.2vw,4.35rem)] leading-[1.02] tracking-[-0.02em] text-[#1E0A08]">
+              Small Bites.
+              <span className="block italic text-[#C51C1B]">Grand Carnival.</span>
             </h1>
 
-            <p className="mt-4 sm:mt-5 text-sm sm:text-lg font-extrabold tracking-[0.06em] uppercase text-[#201A19]">
-              A WORLD OF FOOD, JUST A LITTLE SMALLER.
+            <p className="mt-3 font-bengali text-lg sm:text-xl font-bold text-[#7A1B14]">
+              ছোটো ছোটো খাবার, বড়ো বড়ো আনন্দ!
             </p>
 
-            <p className="mt-3 sm:mt-3.5 max-w-xl text-sm sm:text-base leading-relaxed text-[#34231F]">
-              Small Portions. Unlimited Experiences. Colours Without Limits.{' '}
-              <strong className="text-[#201A19]">
-                {config.tagline} ({config.taglineEnglish})
-              </strong>
+            <p className="mt-4 text-sm sm:text-base leading-relaxed text-[#2A120E]/85 max-w-lg">
+              A joyful celebration of Kolkata and regional Indian street food, live
+              music, and spring colours — bite-sized tasting portions served fresh
+              under glowing mela lights.
             </p>
 
-            {/* Primary & Secondary Action Row */}
-            <div className="mt-6 sm:mt-7 flex flex-col sm:flex-row sm:flex-wrap items-stretch sm:items-center gap-3 sm:gap-3.5">
+            {/* Primary festival CTAs */}
+            <div className="mt-6 sm:mt-7 flex flex-col sm:flex-row sm:flex-wrap gap-3">
               <button
                 type="button"
                 onClick={onBookTickets}
-                className="min-h-[48px] inline-flex items-center justify-center gap-2.5 px-7 py-3.5 text-xs sm:text-sm font-bold tracking-[0.08em] uppercase bg-[#EF624B] hover:bg-[#d9513b] text-[#FFF9EE] shadow-md transition-colors duration-150 whitespace-nowrap cursor-pointer"
+                className="carnival-ticket-btn silk-shimmer-btn min-h-[50px] inline-flex items-center justify-center gap-2.5 px-6 py-3 text-xs sm:text-sm font-black tracking-[0.09em] uppercase bg-gradient-to-b from-[#C51C1B] to-[#8A0F12] text-[#FFF8EC] shadow-[0_10px_24px_-10px_rgba(138,15,18,0.65)] hover:from-[#D42624] hover:to-[#9B1316] transition-all cursor-pointer"
               >
-                <Ticket className="w-4 h-4 shrink-0" aria-hidden="true" />
+                <Ticket className="w-4 h-4 text-[#FDE8A5] shrink-0" aria-hidden="true" />
                 <span>Book Tickets</span>
               </button>
 
               <button
                 type="button"
                 onClick={onExploreFood}
-                className="min-h-[48px] inline-flex items-center justify-center gap-2 px-6 py-3.5 text-xs sm:text-sm font-bold tracking-[0.08em] uppercase bg-[#F4CE65] hover:bg-[#e5be53] text-[#201A19] border border-[#34231F]/20 transition-colors duration-150 whitespace-nowrap cursor-pointer"
+                className="carnival-ticket-btn min-h-[50px] inline-flex items-center justify-center gap-2 px-6 py-3 text-xs sm:text-sm font-extrabold tracking-[0.08em] uppercase bg-[#FFFDF8] text-[#1E0A08] border border-[#2A120E]/25 hover:border-[#C51C1B] hover:bg-[#FDE8A5]/45 transition-all cursor-pointer"
               >
-                <span>Explore 60 Food Stalls</span>
-                <ArrowDownRight className="w-4 h-4 text-[#201A19]" aria-hidden="true" />
+                <span>Explore Stalls</span>
+                <ArrowDownRight className="w-4 h-4 text-[#C51C1B] shrink-0" aria-hidden="true" />
               </button>
+            </div>
 
+            {/* Quiet detail links */}
+            <div className="mt-5 flex flex-wrap items-center gap-x-5 gap-y-2 text-xs sm:text-sm font-bold text-[#2A120E]/85">
               <button
                 type="button"
                 onClick={onDiscoverConcert}
-                className="min-h-[48px] inline-flex items-center justify-center px-4 py-3 text-xs sm:text-sm font-bold text-[#34231F] hover:text-[#EF624B] border border-[#34231F]/20 bg-[#FFF9EE] sm:border-0 sm:bg-transparent sm:underline underline-offset-4 transition-colors duration-150 whitespace-nowrap cursor-pointer"
+                className="inline-flex items-center gap-1.5 hover:text-[#C51C1B] underline decoration-[#C51C1B]/45 underline-offset-4 transition-colors cursor-pointer"
               >
-                {config.singersTotal} Singers Concert
+                <Music className="w-3.5 h-3.5 text-[#C51C1B]" aria-hidden="true" />
+                <span>Live Singers Lineup</span>
               </button>
-            </div>
 
-            {/* Event Venue & Dates Bar */}
-            <div className="mt-5 sm:mt-6 pt-4 sm:pt-5 border-t border-[#34231F]/15 text-xs sm:text-[13px] text-[#34231F] leading-relaxed flex flex-wrap items-center gap-x-2 gap-y-1.5">
-              <p>
-                <span className="font-bold text-[#201A19]">Venue:</span> {config.venueName}
-                <span className="mx-2 text-[#EF624B]" aria-hidden="true">
-                  ·
-                </span>
-                <span>{config.datesStatus}</span>
-              </p>
               <button
                 type="button"
                 onClick={onFindUs}
-                className="font-extrabold uppercase tracking-[0.06em] text-[#EF624B] hover:text-[#201A19] underline underline-offset-4 cursor-pointer whitespace-nowrap"
+                className="inline-flex items-center gap-1.5 hover:text-[#C51C1B] underline decoration-[#2A120E]/35 underline-offset-4 transition-colors cursor-pointer"
               >
-                Find Us on Map →
+                <MapPin className="w-3.5 h-3.5 text-[#C51C1B]" aria-hidden="true" />
+                <span>City Square Ground, New Town</span>
               </button>
             </div>
-          </div>
 
-          {/* Right Bright Joyful Culinary Collage */}
-          <div className="lg:col-span-6 relative">
-            <div className="relative flex flex-col items-center lg:items-end">
-              {/* Tilted Sunny Note Card (TasteCraft-inspired editorial detail) */}
-              <div className="hidden sm:block absolute -top-4 left-2 lg:left-6 z-30 bg-[#FFF9EE] border border-[#34231F]/20 px-4 py-3 shadow-lg -rotate-3 max-w-[205px]">
-                <p className="text-[11px] font-bold tracking-[0.12em] uppercase text-[#EF624B]">
-                  {config.monthYear} · Kolkata
+            {/* Hairline qualitative festival details (zero numbers/prices) */}
+            <div className="mt-7 pt-5 border-t border-[#2A120E]/15 grid grid-cols-3 gap-4 max-w-lg">
+              <div>
+                <p className="text-[11px] font-black uppercase tracking-[0.12em] text-[#A91214]">
+                  Food
                 </p>
-                <p className="mt-1 text-xs font-semibold text-[#201A19] leading-snug">
-                  5 Festive Nights · {config.stallsTotal} Miniature Stalls · Pocket-friendly entry
+                <p className="mt-1 text-xs sm:text-[13px] font-semibold text-[#1E0A08]/90 leading-snug">
+                  Miniature regional bites
                 </p>
               </div>
-
-              {/* Blank Hero Circle Slowly Filled by Square Miniature Food Images */}
-              <div
-                ref={plateRef}
-                onMouseEnter={() => setIsCircleHovered(true)}
-                onMouseLeave={() => setIsCircleHovered(false)}
-                className="relative w-[min(84vw,330px)] h-[min(84vw,330px)] sm:w-[400px] sm:h-[400px] lg:w-[440px] lg:h-[440px] rounded-full p-2 sm:p-2.5 bg-[#FFF9EE] border-4 border-[#F4CE65] shadow-2xl overflow-hidden"
-              >
-                <div className="relative w-full h-full rounded-full overflow-hidden bg-[#FFF9EE] border border-[#34231F]/10 flex flex-col items-center justify-center gap-1.5 sm:gap-2 p-1">
-                  {CIRCLE_SQUARE_ROWS.map((row, rowIdx) => (
-                    <div
-                      key={rowIdx}
-                      className="w-full flex items-center justify-center gap-1.5 sm:gap-2"
-                    >
-                      {row.map((tile) => {
-                        const isVisible = tile.order <= fillStep;
-                        return (
-                          <button
-                            key={tile.id}
-                            type="button"
-                            onClick={onExploreFood}
-                            aria-label={`Explore ${tile.alt}`}
-                            style={{ transitionDuration: '850ms' }}
-                            className={`group/tile w-[31%] aspect-square shrink-0 p-0.5 sm:p-1 bg-[#FFF9EE] border border-[#34231F]/18 shadow-sm hover:border-[#EF624B] transition-all ease-out cursor-pointer ${
-                              isVisible
-                                ? 'opacity-100 scale-100'
-                                : 'opacity-0 scale-90 pointer-events-none'
-                            }`}
-                          >
-                            <div className="w-full h-full overflow-hidden bg-[#F5EBD6]">
-                              <SafeEditorialImage
-                                src={tile.src}
-                                alt={tile.alt}
-                                eager
-                                cursorLabel="Taste"
-                                className="transition-transform duration-500 ease-out group-hover/tile:scale-105"
-                              />
-                            </div>
-                          </button>
-                        );
-                      })}
-                    </div>
-                  ))}
-                </div>
+              <div>
+                <p className="text-[11px] font-black uppercase tracking-[0.12em] text-[#A91214]">
+                  Music
+                </p>
+                <p className="mt-1 text-xs sm:text-[13px] font-semibold text-[#1E0A08]/90 leading-snug">
+                  Live stage evenings
+                </p>
               </div>
-
-              {/* Overlapping Bright Fingertip Miniature Slider Card */}
-              <div
-                ref={sideCardRef}
-                className="mt-5 sm:mt-0 sm:absolute sm:-bottom-6 sm:left-0 lg:-left-4 z-30 w-[min(84vw,290px)] sm:w-56 bg-[#FFF9EE] border-2 border-[#34231F]/20 p-2 shadow-xl"
-              >
-                <div className="aspect-[4/3] overflow-hidden bg-[#F5EBD6]">
-                  <SafeEditorialImage
-                    src={IMAGES.miniTrayMeal}
-                    alt="Fingers holding a tiny wooden tray with a miniature double slider burger and fries"
-                    eager
-                    cursorLabel="Zoom"
-                    className="transition-transform duration-500 ease-out hover:scale-105"
-                  />
-                </div>
-                <div className="pt-2 px-1 flex items-center justify-between text-[11px] font-bold text-[#201A19]">
-                  <span className="text-[#EF624B]">True Miniature Scale</span>
-                  <span>Bite-Sized</span>
-                </div>
+              <div>
+                <p className="text-[11px] font-black uppercase tracking-[0.12em] text-[#A91214]">
+                  Vibe
+                </p>
+                <p className="mt-1 text-xs sm:text-[13px] font-semibold text-[#1E0A08]/90 leading-snug">
+                  Family mela &amp; colours
+                </p>
               </div>
-
             </div>
           </div>
-        </div>
 
-        {/* Sunny 4-Column Festival Metrics Strip */}
-        <div className="mt-10 sm:mt-14 grid grid-cols-2 lg:grid-cols-4 bg-[#FFF9EE] border border-[#34231F]/20">
-          <div className="p-4 sm:p-6 border-b lg:border-b-0 border-r border-[#34231F]/15">
-            <p className="font-editorial text-2xl sm:text-4xl font-black text-[#EF624B] tabular-nums">
-              {config.stallsTotal}
-            </p>
-            <p className="mt-1 text-xs sm:text-sm font-semibold text-[#34231F]">
-              Miniature Food Stalls
-            </p>
-          </div>
-          <div className="p-4 sm:p-6 border-b lg:border-b-0 lg:border-r border-[#34231F]/15">
-            <p className="font-editorial text-2xl sm:text-4xl font-black text-[#201A19] tabular-nums">
-              {config.singersTotal}
-            </p>
-            <p className="mt-1 text-xs sm:text-sm font-semibold text-[#34231F]">
-              Indian Singers (Live)
-            </p>
-          </div>
-          <div className="p-4 sm:p-6 border-r border-[#34231F]/15 bg-[#F4CE65]/35">
-            <p className="font-editorial text-2xl sm:text-4xl font-black text-[#201A19] tabular-nums">
-              {config.durationDays} Nights
-            </p>
-            <p className="mt-1 text-xs sm:text-sm font-semibold text-[#34231F]">
-              Live Carnival &amp; Colour Vibes
-            </p>
-          </div>
-          <div className="p-4 sm:p-6">
-            <p className="font-editorial text-xl sm:text-3xl font-black text-[#EF624B]">
-              {config.monthYear}
-            </p>
-            <p className="mt-1 text-xs sm:text-sm font-semibold text-[#34231F]">
-              Kolkata · Coming Soon
-            </p>
-          </div>
-        </div>
-
-        {/* Joyful Home-Page Photo Gallery Strip showcasing all user-shared miniature scenes */}
-        <div className="mt-8 sm:mt-10">
-          <div className="flex items-baseline justify-between gap-4 mb-3.5 sm:mb-4">
-            <p className="text-[11px] sm:text-xs font-bold tracking-[0.16em] uppercase text-[#EF624B]">
-              Inside The Little Food Universe
-            </p>
-            <button
-              type="button"
-              onClick={onExploreFood}
-              className="text-xs font-bold text-[#201A19] hover:text-[#EF624B] underline underline-offset-4 cursor-pointer shrink-0"
+          {/* Right column: clean cream carnival illustration paired with the official circular logo seal */}
+          <div className="lg:col-span-7 relative">
+            <div
+              ref={artParallaxRef}
+              className="relative mx-auto max-w-[680px] transition-transform duration-500 ease-out will-change-transform"
             >
-              See all 60 stalls →
-            </button>
-          </div>
+              <div className="relative rounded-2xl overflow-hidden border border-[#2A120E]/12 bg-[#FAF3E3] shadow-[0_24px_54px_-28px_rgba(42,18,14,0.38)]">
+                <img
+                  src={CREAM_HERO_ART_SRC}
+                  alt="Illustrated Kolkata miniature food carnival on a warm cream backdrop with Victoria Memorial, striped food stalls, Ferris wheel, yellow taxi, tram, puchkas, biryani, momos, vada pav sliders, jalebis, and kulhad chai."
+                  referrerPolicy="no-referrer"
+                  className="w-full h-auto block object-cover animate-hero-drift select-none"
+                  draggable={false}
+                />
 
-          <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2.5 sm:gap-3.5">
-            {MINIATURE_GALLERY_STRIP.map((item) => (
+                {/* Soft cream edge vignette so the illustration melts cleanly into the section */}
+                <div
+                  aria-hidden="true"
+                  className="pointer-events-none absolute inset-0"
+                  style={{
+                    boxShadow: 'inset 0 0 28px 6px rgba(250, 243, 227, 0.72)',
+                  }}
+                />
+              </div>
+
+              {/* Official Mukh এ Rochok round emblem anchored at top-right */}
               <button
-                key={item.id}
                 type="button"
                 onClick={onExploreFood}
-                className="group flex flex-col text-left bg-[#FFF9EE] border border-[#34231F]/18 overflow-hidden cursor-pointer hover:border-[#EF624B] transition-colors"
+                aria-label="Explore Mukh এ Rochok food stalls"
+                className="group absolute -top-4 -right-2 sm:-top-6 sm:-right-4 w-20 h-20 sm:w-28 sm:h-28 rounded-full p-1 bg-[#FFFDF8] border-2 border-[#C51C1B]/25 shadow-[0_14px_30px_-10px_rgba(42,18,14,0.35)] hover:scale-105 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#C51C1B] transition-transform duration-300 cursor-pointer"
               >
-                <div
-                  className={`${
-                    item.hideCaption ? 'flex-1 min-h-0' : 'aspect-square'
-                  } w-full overflow-hidden bg-[#F5EBD6]`}
-                >
-                  <SafeEditorialImage
-                    src={item.image}
-                    alt={item.alt}
-                    eager
-                    cursorLabel="View"
-                    className="transition-transform duration-500 ease-out group-hover:scale-105"
-                  />
-                </div>
-                {!item.hideCaption && (item.title || item.caption) && (
-                  <div className="p-2 sm:p-2.5">
-                    <p className="font-editorial text-xs sm:text-sm font-bold text-[#201A19] leading-snug truncate">
-                      {item.title}
-                    </p>
-                    <p className="text-[11px] text-[#34231F]/80 truncate mt-0.5">
-                      {item.caption}
-                    </p>
-                  </div>
-                )}
+                <img
+                  src={IMAGES.mukhERochokRoundLogo}
+                  alt="Mukh এ Rochok official round festival emblem"
+                  referrerPolicy="no-referrer"
+                  className="w-full h-full rounded-full object-cover"
+                />
               </button>
-            ))}
+            </div>
           </div>
         </div>
       </div>
 
-      {/* Joyful Butter-Yellow & Coral Scrolling Marquee */}
-      <div className="bg-[#F4CE65] text-[#201A19] border-t border-[#34231F]/20 py-3 overflow-hidden">
+      {/* Cream & Butter-Gold Scrolling Carnival Marquee (no prices or counts) */}
+      <div className="relative z-20 bg-gradient-to-r from-[#F6E9CE] via-[#FDE8A5] to-[#F6E9CE] text-[#2A120E] border-y border-[#2A120E]/20 py-3 overflow-hidden">
         <div className="flex w-max animate-editorial-marquee items-center">
-          {[...MARQUEE_STRIP, ...MARQUEE_STRIP].map((item, idx) => (
+          {[...HERO_MARQUEE_ITEMS, ...HERO_MARQUEE_ITEMS].map((item, idx) => (
             <button
               key={`${item.title}-${idx}`}
               type="button"
               onClick={onExploreFood}
-              className="inline-flex items-center gap-3 mx-5 text-xs sm:text-sm font-extrabold tracking-[0.06em] uppercase whitespace-nowrap cursor-pointer hover:text-[#EF624B] transition-colors"
+              className="inline-flex items-center gap-3 mx-5 text-xs sm:text-sm font-black tracking-[0.07em] uppercase whitespace-nowrap cursor-pointer hover:text-[#A91214] transition-colors"
             >
               <span>{item.title}</span>
-              <span className="text-[#EF624B] font-bold normal-case tracking-normal">
-                ({item.sub})
+              <span className="text-[#7A1B14] font-bold normal-case tracking-normal">
+                {item.sub}
               </span>
-              <span aria-hidden="true" className="ml-2 text-[#34231F]/40">
+              <span aria-hidden="true" className="ml-2 text-[#C51C1B]/70">
                 ◆
               </span>
             </button>
           ))}
         </div>
       </div>
+
+      {/* Red-and-Cream Scalloped Indian Mela Tent Awning Valance */}
+      <CarnivalAwningValance bottomBg="#FFF8EC" variant="red-cream" className="relative z-20" />
     </section>
   );
 }
