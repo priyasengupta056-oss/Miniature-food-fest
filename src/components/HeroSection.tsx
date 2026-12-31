@@ -92,7 +92,7 @@ export function HeroSection({
   return (
     <section
       id="home"
-      className="relative overflow-hidden bg-[#FFF9EE] text-[#201A19] border-b border-[#34231F]/15"
+      className="relative flex flex-col md:min-h-[calc(100svh-4rem)] overflow-hidden bg-[#4A0D12] text-[#201A19] border-b border-[#34231F]/15"
     >
       {/* Subtle Bengali crimson & saffron top accent hairline */}
       <div
@@ -112,13 +112,13 @@ export function HeroSection({
       />
 
       {/* Selected Section (section#home > div:nth-of-type(3)) with full interactive hotspots */}
-      <div className="relative z-10 w-full bg-[#4A0D12]">
-        <div className="relative w-full">
+      <div className="relative z-10 w-full flex-1 flex flex-col bg-[#4A0D12]">
+        <div className="relative w-full md:flex-1 md:h-[min(calc(100svh-7.25rem),52vw)]">
           <img
             src="/assets/aistudio/Mukh_Rochok_Carnival_Food_Festival_95235b9e.png"
             alt="Mukh এ Rochok — Miniature Food & Live Music Carnival in Kolkata"
             referrerPolicy="no-referrer"
-            className="w-full h-auto block object-cover select-none"
+            className="w-full h-auto md:absolute md:inset-0 md:h-full block object-fill select-none"
           />
 
           {/* ===== TOP IN-IMAGE NAVBAR HOTSPOTS ===== */}
@@ -391,8 +391,8 @@ export function HeroSection({
         </div>
       </div>
 
-      {/* Subtle Butter-Yellow Culinary & Music Ticker */}
-      <div className="bg-[#F4CE65] text-[#201A19] border-t border-[#34231F]/18 py-3 overflow-hidden">
+      {/* Subtle Butter-Yellow Culinary & Music Ticker fused seamlessly beneath the image */}
+      <div className="relative z-10 shrink-0 w-full bg-[#F4CE65] text-[#201A19] border-t border-[#F5B942]/70 py-3 overflow-hidden">
         <div className="flex w-max animate-editorial-marquee items-center">
           {[...MARQUEE_STRIP, ...MARQUEE_STRIP].map((item, idx) => (
             <button
