@@ -1,412 +1,673 @@
-import { useState } from 'react';
-import { ArrowRight, X } from 'lucide-react';
+import { useEffect, useMemo, useRef, useState, type CSSProperties, type MouseEvent } from 'react';
+import {
+  ArrowRight,
+  ChefHat,
+  Compass,
+  MapPin,
+  Music,
+  Ticket,
+  Utensils,
+  X,
+} from 'lucide-react';
 import { FestivalConfig, IMAGES, MARQUEE_STRIP } from '../data/festivalData';
+import {
+  HERO_DISH_BY_ID,
+  HERO_FEATURED_DISHES,
+  HERO_INTERACTIVE_REGIONS,
+  type HeroDishDetail,
+  type HeroInteractiveRegion,
+} from '../data/heroHotspots';
+import { usePortalZoom } from './MotionEffects';
+
+const HERO_IMAGE = '/assets/aistudio/Mukh_Rochok_Carnival_Food_Festival__1__6fdd2da4.png';
 
 interface HeroSectionProps {
   config: FestivalConfig;
   onExploreFood: () => void;
   onDiscoverConcert: () => void;
-  onBookTickets: () => void;
+  onCookingClasses: () => void;
   onFindUs: () => void;
-  onNotifyMe: () => void;
 }
 
-interface PreviewDish {
-  id: string;
-  title: string;
-  price: string;
-  category: string;
-  description: string;
-  image: string;
-  alt: string;
-  left: string;
-  width: string;
-}
+const INVISIBLE_HOTSPOT_CLASS =
+  'absolute cursor-pointer bg-transparent border-0 outline-none ring-0 shadow-none focus:outline-none focus:ring-0 focus-visible:outline-none focus-visible:ring-0 active:bg-transparent active:outline-none active:ring-0 select-none';
 
-const DISH_HOTSPOTS: PreviewDish[] = [
-  {
-    id: 'papdi-chaat',
-    title: 'Basket Papdi Chaat',
-    price: '₹30',
-    category: 'All-India Street',
-    description: 'Tiny woven basket brimming with sweet curd, tangy tamarind chutney & crisp sev.',
-    image: IMAGES.miniChaatFlatlay,
-    alt: 'Colourful miniature basket papdi chaat with chutneys and spice bowls',
-    left: '61.3%',
-    width: '4.6%',
-  },
-  {
-    id: 'chana-chaat',
-    title: 'Golden Chana Chaat',
-    price: '₹25',
-    category: 'Kolkata Goli',
-    description: 'Spiced chickpea & crisp puchka bites tossed fresh with lemon and green chilli.',
-    image: IMAGES.indiaSpicy,
-    alt: 'Fiery Kolkata puchka shots and tangy chaat platter',
-    left: '66.1%',
-    width: '4.5%',
-  },
-  {
-    id: 'mela-platter',
-    title: 'Mela Chaat Platter',
-    price: '₹30',
-    category: 'Evening Stall',
-    description: 'Assorted tasting bowls of tangy chaat, sauces and crunchy street favourites.',
-    image: IMAGES.miniFoodCartGlow,
-    alt: 'Warmly lit miniature street food cart with evening snacks',
-    left: '70.8%',
-    width: '4.8%',
-  },
-  {
-    id: 'mini-pastries',
-    title: 'Mini Pastry Bites',
-    price: '₹35',
-    category: 'Sweet Corner',
-    description: 'Jewel-sized layered cream cakes and festive desserts for quick tasting.',
-    image: IMAGES.miniPastriesPastel,
-    alt: 'Assorted pastel miniature cakes and layered festive pastries',
-    left: '75.8%',
-    width: '4.7%',
-  },
+const BOTTOM_CARD_THUMBS = HERO_FEATURED_DISHES.slice(0, 4);
+
+const HERO_TOP_NAV = [
+  { label: 'Carnival', target: 'carnival', color: '#BD6845' },
+  { label: 'Food Stalls', target: 'food-gallery', color: '#E9AE32' },
+  { label: 'Concert', target: 'concert', color: '#2B1C16' },
+  { label: 'Passes', target: 'tickets', color: '#C93635' },
+  { label: 'Find Us', target: 'how-to-reach', color: '#286B50' },
+  { label: 'Contact', target: 'contact', color: '#C93635' },
 ];
 
-function scrollToId(id: string) {
-  const el = document.getElementById(id);
-  if (el) {
-    el.scrollIntoView({ behavior: 'smooth', block: 'start' });
-  }
-}
+// Exact tungsten festoon string lights tracing the sweeping bulbs along the top of the original photograph
+const FESTOON_LIGHTS = [
+  { left: '4.7%', top: '7.4%', delay: '0s', core: 2.2, halo: 8.5 },
+  { left: '9.8%', top: '9.5%', delay: '0.8s', core: 2.0, halo: 7.5 },
+  { left: '12.6%', top: '10.6%', delay: '1.4s', core: 2.3, halo: 9.0 },
+  { left: '17.2%', top: '10.2%', delay: '0.4s', core: 2.1, halo: 8.0 },
+  { left: '22.8%', top: '11.4%', delay: '1.8s', core: 1.9, halo: 7.2 },
+  { left: '26.2%', top: '11.6%', delay: '0.9s', core: 1.8, halo: 6.8 },
+  { left: '29.2%', top: '11.8%', delay: '2.1s', core: 2.0, halo: 7.5 },
+  { left: '34.5%', top: '11.2%', delay: '0.5s', core: 2.1, halo: 7.8 },
+  { left: '40.8%', top: '12.4%', delay: '1.6s', core: 2.2, halo: 8.6 },
+  { left: '46.3%', top: '13.4%', delay: '0.2s', core: 2.2, halo: 8.6 },
+  { left: '51.5%', top: '13.6%', delay: '1.2s', core: 2.5, halo: 9.5 },
+  { left: '55.1%', top: '13.0%', delay: '2.3s', core: 2.2, halo: 8.4 },
+  { left: '58.4%', top: '12.4%', delay: '0.7s', core: 2.2, halo: 8.4 },
+  { left: '62.2%', top: '11.2%', delay: '1.9s', core: 2.0, halo: 7.4 },
+  { left: '65.2%', top: '10.2%', delay: '1.1s', core: 2.0, halo: 7.6 },
+  { left: '81.6%', top: '11.4%', delay: '0.3s', core: 2.2, halo: 8.5 },
+  { left: '84.5%', top: '12.8%', delay: '1.5s', core: 2.0, halo: 7.8 },
+  { left: '87.4%', top: '13.8%', delay: '2.0s', core: 2.3, halo: 8.8 },
+  { left: '91.2%', top: '12.4%', delay: '0.6s', core: 2.1, halo: 8.0 },
+  { left: '94.8%', top: '10.6%', delay: '1.3s', core: 2.2, halo: 8.6 },
+];
+
+// Ambient tungsten lantern light pools matching the stalls, awnings, horizon carousel, and Ferris wheel in the original photograph
+const AMBIENT_TUNGSTEN_POOLS = [
+  { left: '12%', top: '53%', w: 22, h: 32, delay: '0s' },
+  { left: '52%', top: '56%', w: 28, h: 28, delay: '1.8s' },
+  { left: '91.6%', top: '33.6%', w: 24, h: 42, delay: '0.9s' },
+  { left: '95%', top: '48%', w: 18, h: 24, delay: '2.4s' },
+  { left: '77.8%', top: '3.5%', w: 16, h: 9, delay: '1.2s' },
+];
 
 export function HeroSection({
   config,
   onExploreFood,
   onDiscoverConcert,
-  onBookTickets,
+  onCookingClasses,
   onFindUs,
 }: HeroSectionProps) {
-  const [selectedDish, setSelectedDish] = useState<PreviewDish | null>(null);
+  const { navigateWithPortal } = usePortalZoom();
+  const sectionRef = useRef<HTMLElement>(null);
+  const [parallax, setParallax] = useState({ x: 0, y: 0 });
+  const [sunsetProgress, setSunsetProgress] = useState(0);
+  const [hoveredLabel, setHoveredLabel] = useState<string | null>(null);
+  const [activeDish, setActiveDish] = useState<HeroDishDetail | null>(null);
+  const [activeInfo, setActiveInfo] = useState<HeroInteractiveRegion | null>(null);
 
-  const hotspotClass =
-    'absolute z-20 cursor-pointer rounded-md bg-transparent transition-all duration-150 hover:bg-[#F5B942]/18 hover:ring-2 hover:ring-[#F5B942]/85 focus-visible:outline-none focus-visible:bg-[#F5B942]/20 focus-visible:ring-2 focus-visible:ring-[#F5B942]';
+  // Compute 18 orbiting marquee light bulbs around the exact circular crest center (71.2%, 39.2%)
+  const marqueeBulbs = useMemo(() => {
+    const cx = 71.2;
+    const cy = 39.1;
+    const rx = 10.6;
+    const ry = 21.8;
+    const count = 18;
+    return Array.from({ length: count }).map((_, i) => {
+      const angle = (i / count) * Math.PI * 2;
+      return {
+        left: `${(cx + Math.cos(angle) * rx).toFixed(2)}%`,
+        top: `${(cy + Math.sin(angle) * ry).toFixed(2)}%`,
+        delay: `${(i * 0.13).toFixed(2)}s`,
+      };
+    });
+  }, []);
+
+  useEffect(() => {
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        setActiveDish(null);
+        setActiveInfo(null);
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => {
+      window.removeEventListener('keydown', onKeyDown);
+    };
+  }, []);
+
+  useEffect(() => {
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    let rafId = 0;
+    const onScroll = () => {
+      if (rafId) window.cancelAnimationFrame(rafId);
+      rafId = window.requestAnimationFrame(() => {
+        const el = sectionRef.current;
+        if (!el) return;
+        const rect = el.getBoundingClientRect();
+        const progress = Math.max(0, Math.min(1, -rect.top / (rect.height || 600)));
+        setSunsetProgress(progress);
+      });
+    };
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => {
+      if (rafId) window.cancelAnimationFrame(rafId);
+      window.removeEventListener('scroll', onScroll);
+    };
+  }, []);
+
+  const handleMouseMove = (e: MouseEvent<HTMLDivElement>) => {
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    const rect = e.currentTarget.getBoundingClientRect();
+    const nx = (e.clientX - rect.left) / rect.width - 0.5;
+    const ny = (e.clientY - rect.top) / rect.height - 0.5;
+    setParallax({ x: nx * 12, y: ny * 9 });
+  };
+
+  const handleRegionClick = (region: HeroInteractiveRegion) => {
+    if (region.action === 'dish' && region.dishId && HERO_DISH_BY_ID[region.dishId]) {
+      setActiveInfo(null);
+      setActiveDish(HERO_DISH_BY_ID[region.dishId]);
+      return;
+    }
+    if (region.action === 'info' && region.note) {
+      setActiveDish(null);
+      setActiveInfo(region);
+      return;
+    }
+    setActiveDish(null);
+    setActiveInfo(null);
+    navigateWithPortal(region.target, { color: region.color, label: region.label });
+  };
 
   return (
     <section
+      ref={sectionRef}
       id="home"
-      className="relative flex flex-col md:min-h-[calc(100svh-4rem)] overflow-hidden bg-[#4A0D12] text-[#201A19] border-b border-[#34231F]/15"
+      className="relative w-full bg-[#3A0C0B] overflow-x-clip pt-16 sm:pt-0"
     >
-      {/* Subtle Bengali crimson & saffron top accent hairline */}
+      {/* FULL-BLEED CARNIVAL HERO CANVAS WITH MULTI-LAYER LIVE GRAPHICS & ANIMATIONS */}
       <div
-        aria-hidden="true"
-        className="h-1 w-full bg-gradient-to-r from-[#7A1215] via-[#B91C1C] via-55% to-[#E89B1A]"
-      />
-
-      {/* Soft warm parchment backdrop grid */}
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute inset-0 opacity-[0.035]"
-        style={{
-          backgroundImage:
-            'linear-gradient(to right, #34231F 1px, transparent 1px), linear-gradient(to bottom, #34231F 1px, transparent 1px)',
-          backgroundSize: '88px 88px',
+        onMouseMove={handleMouseMove}
+        onMouseLeave={() => {
+          setParallax({ x: 0, y: 0 });
+          setHoveredLabel(null);
         }}
-      />
-
-      {/* Selected Section (section#home > div:nth-of-type(3)) with full interactive hotspots */}
-      <div className="relative z-10 w-full flex-1 flex flex-col bg-[#4A0D12]">
-        <div className="relative w-full md:flex-1 md:h-[min(calc(100svh-7.25rem),52vw)]">
-          <img
-            src="/assets/aistudio/Mukh_Rochok_Carnival_Food_Festival_95235b9e.png"
-            alt="Mukh এ Rochok — Miniature Food & Live Music Carnival in Kolkata"
-            referrerPolicy="no-referrer"
-            className="w-full h-auto md:absolute md:inset-0 md:h-full block object-fill select-none"
-          />
-
-          {/* ===== TOP IN-IMAGE NAVBAR HOTSPOTS ===== */}
-          <button
-            type="button"
-            onClick={() => scrollToId('home')}
-            aria-label="Mukh এ Rochok Home"
-            title="Mukh এ Rochok — Home"
-            style={{ left: '19.1%', top: '1.2%', width: '11.4%', height: '6.3%' }}
-            className={hotspotClass}
-          />
-          <button
-            type="button"
-            onClick={() => scrollToId('events')}
-            aria-label="Carnival highlights"
-            title="Carnival"
-            style={{ left: '39.9%', top: '1.4%', width: '4.2%', height: '5.8%' }}
-            className={hotspotClass}
-          />
-          <button
-            type="button"
-            onClick={onExploreFood}
-            aria-label="Food Stalls"
-            title="Food Stalls"
-            style={{ left: '44.5%', top: '1.4%', width: '5.0%', height: '5.8%' }}
-            className={hotspotClass}
-          />
-          <button
-            type="button"
-            onClick={onDiscoverConcert}
-            aria-label="Concert lineup"
-            title="Concert"
-            style={{ left: '49.8%', top: '1.4%', width: '4.0%', height: '5.8%' }}
-            className={hotspotClass}
-          />
-          <button
-            type="button"
-            onClick={onBookTickets}
-            aria-label="Festival Passes"
-            title="Passes"
-            style={{ left: '54.1%', top: '1.4%', width: '3.6%', height: '5.8%' }}
-            className={hotspotClass}
-          />
-          <button
-            type="button"
-            onClick={onFindUs}
-            aria-label="Find Us and Venue Map"
-            title="Find Us"
-            style={{ left: '58.0%', top: '1.4%', width: '3.8%', height: '5.8%' }}
-            className={hotspotClass}
-          />
-          <button
-            type="button"
-            onClick={() => scrollToId('contact')}
-            aria-label="Contact & Enquiries"
-            title="Contact"
-            style={{ left: '62.0%', top: '1.4%', width: '4.0%', height: '5.8%' }}
-            className={hotspotClass}
-          />
-          <button
-            type="button"
-            onClick={onBookTickets}
-            aria-label="Book Tickets (top bar)"
-            title="Book Tickets"
-            style={{ left: '75.2%', top: '1.5%', width: '8.5%', height: '5.5%' }}
-            className={hotspotClass}
-          />
-
-          {/* ===== MAIN HERO CTA HOTSPOTS ===== */}
-          <button
-            type="button"
-            onClick={onBookTickets}
-            aria-label="Book Tickets"
-            title="Book Tickets"
-            style={{ left: '19.5%', top: '65.3%', width: '11.2%', height: '8.5%' }}
-            className={hotspotClass}
-          />
-          <button
-            type="button"
-            onClick={onExploreFood}
-            aria-label={`Explore ${config.stallsTotal} Food Stalls`}
-            title={`Explore ${config.stallsTotal} Stalls`}
-            style={{ left: '31.2%', top: '65.8%', width: '12.5%', height: '7.9%' }}
-            className={hotspotClass}
-          />
-          <button
-            type="button"
-            onClick={onDiscoverConcert}
-            aria-label={`${config.singersTotal} Live Singers`}
-            title={`${config.singersTotal} Live Singers`}
-            style={{ left: '44.6%', top: '66.4%', width: '6.3%', height: '6.6%' }}
-            className={hotspotClass}
-          />
-
-          {/* ===== BOTTOM MAROON HIGHLIGHTS BAR HOTSPOTS ===== */}
-          <button
-            type="button"
-            onClick={onExploreFood}
-            aria-label={`${config.stallsTotal} Miniature Stalls`}
-            title="Explore 60 Miniature Stalls"
-            style={{ left: '16.8%', top: '80.6%', width: '10.3%', height: '15.0%' }}
-            className={hotspotClass}
-          />
-          <button
-            type="button"
-            onClick={onExploreFood}
-            aria-label="Bite-sized plates starting from ₹25"
-            title="From ₹25 — Bite-Sized Plates"
-            style={{ left: '27.4%', top: '80.6%', width: '9.9%', height: '15.0%' }}
-            className={hotspotClass}
-          />
-          <button
-            type="button"
-            onClick={onDiscoverConcert}
-            aria-label={`${config.singersTotal} Live Indian Singers`}
-            title="6 Live Indian Singers"
-            style={{ left: '37.6%', top: '80.6%', width: '9.8%', height: '15.0%' }}
-            className={hotspotClass}
-          />
-          <button
-            type="button"
-            onClick={() => scrollToId('events')}
-            aria-label={`${config.durationDays} Nights of Music and Colours`}
-            title="5 Nights — Music & Colours"
-            style={{ left: '47.7%', top: '80.6%', width: '12.5%', height: '15.0%' }}
-            className={hotspotClass}
-          />
-
-          {/* ===== RIGHT DISH CARD HEADER, MENU LINK & 4 THUMBNAILS ===== */}
-          <button
-            type="button"
-            onClick={() => setSelectedDish(DISH_HOTSPOTS[0])}
-            aria-label="View Basket Papdi Chaat ₹30 details"
-            title="Basket Papdi Chaat · ₹30"
-            style={{ left: '61.2%', top: '73.2%', width: '15.8%', height: '6.8%' }}
-            className={hotspotClass}
-          />
-          <button
-            type="button"
-            onClick={onExploreFood}
-            aria-label="Open Full Food Menu"
-            title="Open Full Menu"
-            style={{ left: '77.4%', top: '73.2%', width: '4.6%', height: '5.5%' }}
-            className={hotspotClass}
-          />
-          {DISH_HOTSPOTS.map((dish) => (
+        className="relative w-full select-none overflow-hidden"
+      >
+        {/* Slightly Taller Seamless Title Bar Matching Original Burgundy Header */}
+        <header
+          aria-label="Festival Header"
+          className="hidden sm:flex relative z-30 w-full h-[78px] md:h-[84px] lg:h-[90px] items-center border-b border-[#F4D77E]/15 bg-gradient-to-r from-[#310807] via-[#46110D] to-[#2E0706]"
+        >
+          <div className="w-full max-w-[1280px] mx-auto px-4 md:px-6 lg:px-10 flex items-center justify-between gap-3 md:gap-6">
             <button
-              key={dish.id}
               type="button"
-              onClick={() => setSelectedDish(dish)}
-              aria-label={`Preview ${dish.title} (${dish.price})`}
-              title={`${dish.title} · ${dish.price}`}
-              style={{ left: dish.left, top: '81.1%', width: dish.width, height: '12.6%' }}
-              className={`${hotspotClass} ${
-                selectedDish?.id === dish.id ? 'ring-2 ring-[#F5B942] bg-[#F5B942]/12' : ''
-              }`}
+              onClick={() => navigateWithPortal('home', { color: '#F5E8CC', label: 'Mukh এ Rochok' })}
+              style={{ WebkitTapHighlightColor: 'transparent' }}
+              className="inline-flex items-center gap-2 md:gap-3 whitespace-nowrap shrink-0 cursor-pointer outline-none focus:outline-none focus-visible:outline-none"
+            >
+              <span className="w-9 h-9 md:w-11 md:h-11 lg:w-12 lg:h-12 rounded-full overflow-hidden border border-[#F4D77E]/70 bg-[#F8EEDB] shrink-0 block shadow-sm">
+                <img
+                  src={IMAGES.officialLogo}
+                  alt="Mukh এ Rochok Official Logo"
+                  referrerPolicy="no-referrer"
+                  className="w-full h-full object-cover scale-[1.04]"
+                />
+              </span>
+              <span className="font-editorial text-lg md:text-2xl lg:text-[26px] font-black tracking-tight text-[#F8EEDB]">
+                Mukh <span className="font-bengali font-bold text-[#F4D77E]">এ</span> Rochok
+              </span>
+            </button>
+
+            <nav aria-label="Hero Navigation" className="hidden md:flex items-center gap-5 lg:gap-8">
+              {HERO_TOP_NAV.map((item) => (
+                <button
+                  key={item.target}
+                  type="button"
+                  onClick={() =>
+                    navigateWithPortal(item.target, { color: item.color, label: item.label })
+                  }
+                  style={{ WebkitTapHighlightColor: 'transparent' }}
+                  className="text-[14px] lg:text-[16px] font-semibold text-[#F8EEDB]/92 hover:text-[#F4D77E] whitespace-nowrap transition-colors cursor-pointer outline-none focus:outline-none focus-visible:outline-none"
+                >
+                  {item.label}
+                </button>
+              ))}
+            </nav>
+
+            <button
+              type="button"
+              onClick={() =>
+                navigateWithPortal('tickets', { color: '#E9AE32', label: 'Book Tickets' })
+              }
+              style={{ WebkitTapHighlightColor: 'transparent' }}
+              className="relative overflow-hidden inline-flex items-center justify-center gap-2 px-4 md:px-5 lg:px-7 py-2.5 lg:py-3 rounded-lg bg-[#F4BE37] hover:bg-[#F7CB54] text-[#2B1C16] text-xs lg:text-[13px] font-extrabold tracking-[0.08em] uppercase shadow-[0_0_22px_rgba(244,190,55,0.45)] transition-colors whitespace-nowrap shrink-0 cursor-pointer outline-none focus:outline-none focus-visible:outline-none"
+            >
+              <Ticket className="w-4 h-4 shrink-0" aria-hidden="true" />
+              <span>Book Tickets</span>
+              <span
+                aria-hidden="true"
+                className="hero-btn-shine pointer-events-none absolute inset-y-0 w-1/2 bg-gradient-to-r from-transparent via-[#FFF6D6]/65 to-transparent"
+              />
+            </button>
+          </div>
+        </header>
+
+        {/* Original Hero Image + All Synchronized Light, Sunset & Hotspot Layers */}
+        <div className="relative w-full -mt-[3.71%]">
+          <img
+            src={HERO_IMAGE}
+            alt="Mukh এ Rochok — Small Bites. Grand Carnival. Kolkata food festival with lively crowds, floating puchka and chaat bowls, illuminated circular logo, Ferris wheel, and glowing food stalls"
+            loading="eager"
+            decoding="async"
+            referrerPolicy="no-referrer"
+            className="w-full h-auto block"
+          />
+
+          {/* Delicate Bottom Floor Feather Blending ONLY the Lower Floor Into Quick-Action Strip */}
+          <div
+            aria-hidden="true"
+            style={{
+              background:
+                'linear-gradient(180deg, rgba(43, 12, 8, 0) 0%, rgba(43, 12, 8, 0.35) 55%, rgba(43, 12, 8, 0.85) 88%, #2B0C08 100%)',
+            }}
+            className="pointer-events-none absolute inset-x-0 bottom-0 h-[6.5%] z-10"
+          />
+
+        {/* LAYER 1: Cinematic Sunset Scroll Transition (100% transparent at top so original hero stays untouched) */}
+        <div
+          aria-hidden="true"
+          style={{
+            opacity: Math.min(1, sunsetProgress * 1.15) * 0.62,
+            background:
+              'linear-gradient(180deg, rgba(96, 26, 48, 0.56) 0%, rgba(196, 72, 42, 0.52) 42%, rgba(238, 138, 52, 0.44) 72%, rgba(42, 14, 18, 0.72) 100%)',
+          }}
+          className="pointer-events-none absolute inset-0 mix-blend-multiply"
+        />
+        {/* Sinking Warm Horizon Sun Glow as You Scroll Down */}
+        <div
+          aria-hidden="true"
+          style={{
+            opacity: Math.min(1, sunsetProgress * 1.4) * 0.58,
+            transform: `translate3d(-50%, ${(sunsetProgress * 34).toFixed(1)}%, 0)`,
+            left: '48%',
+            top: '22%',
+            width: '72%',
+            aspectRatio: '16 / 9',
+            background:
+              'radial-gradient(ellipse at center, rgba(255, 198, 92, 0.78) 0%, rgba(236, 98, 42, 0.42) 40%, rgba(142, 34, 48, 0.14) 70%, transparent 100%)',
+            filter: 'blur(26px)',
+          }}
+          className="pointer-events-none absolute rounded-full mix-blend-screen"
+        />
+
+        {/* LAYER 2: Real Photographic Tungsten Halation Pools (Stalls, Carousel, Ferris Wheel & Button Backlight) */}
+        <div aria-hidden="true" className="pointer-events-none absolute inset-0 overflow-hidden">
+          {AMBIENT_TUNGSTEN_POOLS.map((pool, i) => (
+            <span
+              key={`pool-${i}`}
+              style={
+                {
+                  left: pool.left,
+                  top: pool.top,
+                  width: `${pool.w}%`,
+                  height: `${pool.h}%`,
+                  animationDelay: pool.delay,
+                  background:
+                    'radial-gradient(ellipse at center, rgba(255, 224, 138, 0.34) 0%, rgba(255, 168, 56, 0.16) 44%, transparent 74%)',
+                  filter: 'blur(18px)',
+                } as CSSProperties
+              }
+              className="hero-warm-bloom absolute rounded-full mix-blend-screen"
             />
           ))}
         </div>
 
-        {/* Interactive Dish Quick-Preview Drawer (opens when clicking Basket Papdi Chaat or any thumbnail) */}
-        {selectedDish && (
-          <div
-            role="region"
-            aria-label={`${selectedDish.title} quick preview`}
-            className="bg-[#4A0D12] border-t border-[#F5B942]/50 text-[#FFF9EE] px-4 sm:px-6 lg:px-8 py-4"
-          >
-            <div className="max-w-7xl mx-auto flex flex-col sm:flex-row sm:items-center gap-4 justify-between">
-              <div className="flex items-center gap-3.5 min-w-0">
-                <img
-                  src={selectedDish.image}
-                  alt={selectedDish.alt}
-                  referrerPolicy="no-referrer"
-                  className="w-16 h-16 sm:w-20 sm:h-16 rounded-lg object-cover border border-[#F5B942]/70 shrink-0"
-                />
-                <div className="min-w-0">
-                  <p className="text-[11px] font-bold uppercase tracking-[0.12em] text-[#F5B942]">
-                    {selectedDish.category}
-                  </p>
-                  <p className="font-editorial text-lg sm:text-xl font-bold leading-snug">
-                    {selectedDish.title}{' '}
-                    <span className="text-[#F5B942] tabular-nums">{selectedDish.price}</span>
-                  </p>
-                  <p className="text-xs sm:text-sm text-[#FFF4DC]/90 leading-snug">
-                    {selectedDish.description}
-                  </p>
-                </div>
-              </div>
+        {/* LAYER 3: Subtle Rotating Tungsten Bloom on Ferris Wheel Spokes */}
+        <div
+          aria-hidden="true"
+          style={{
+            left: '91.6%',
+            top: '33.6%',
+            width: '16.2%',
+            aspectRatio: '1 / 1',
+            background:
+              'repeating-conic-gradient(from 0deg, rgba(255,238,176,0.28) 0deg 5deg, transparent 5deg 22.5deg)',
+            filter: 'blur(5px)',
+          }}
+          className="hero-ferris-spin pointer-events-none absolute rounded-full mix-blend-screen"
+        />
 
-              <div className="flex items-center gap-2.5 shrink-0">
+        {/* LAYER 4: Dual-Layer Incandescent Bulb Glow Across All Top Festoon String Lights */}
+        <div aria-hidden="true" className="pointer-events-none absolute inset-0">
+          {FESTOON_LIGHTS.map((bulb, i) => (
+            <div key={`bulb-${i}`}>
+              {/* Wide atmospheric amber halation (Pro-Mist lens bloom) */}
+              <span
+                style={
+                  {
+                    left: bulb.left,
+                    top: bulb.top,
+                    width: `${bulb.halo}%`,
+                    aspectRatio: '1 / 1',
+                    animationDelay: bulb.delay,
+                    background:
+                      'radial-gradient(circle, rgba(255, 214, 112, 0.56) 0%, rgba(255, 152, 42, 0.22) 38%, transparent 72%)',
+                    filter: 'blur(6px)',
+                  } as CSSProperties
+                }
+                className="hero-bulb-twinkle absolute rounded-full mix-blend-screen"
+              />
+              {/* Crisp hot incandescent filament core */}
+              <span
+                style={
+                  {
+                    left: bulb.left,
+                    top: bulb.top,
+                    width: `${bulb.core}%`,
+                    aspectRatio: '1 / 1',
+                    animationDelay: bulb.delay,
+                    background:
+                      'radial-gradient(circle, rgba(255, 253, 240, 0.98) 0%, rgba(255, 232, 150, 0.72) 42%, transparent 75%)',
+                    filter: 'blur(1.2px)',
+                  } as CSSProperties
+                }
+                className="hero-bulb-twinkle absolute rounded-full mix-blend-screen"
+              />
+            </div>
+          ))}
+        </div>
+
+        {/* LAYER 5: Rich Tungsten Halo & Dual-Layer Marquee Bulb Glow Around the Original Circular Logo */}
+        <div
+          aria-hidden="true"
+          style={{
+            left: '71.2%',
+            top: '39.1%',
+            width: '28%',
+            aspectRatio: '1 / 1',
+            background:
+              'radial-gradient(circle, transparent 54%, rgba(255, 216, 112, 0.48) 68%, rgba(255, 148, 42, 0.22) 82%, transparent 100%)',
+            filter: 'blur(12px)',
+          }}
+          className="hero-logo-halo pointer-events-none absolute rounded-full mix-blend-screen"
+        />
+        <div aria-hidden="true" className="pointer-events-none absolute inset-0">
+          {marqueeBulbs.map((bulb, idx) => (
+            <div key={`mq-${idx}`}>
+              <span
+                style={
+                  {
+                    left: bulb.left,
+                    top: bulb.top,
+                    width: '3.6%',
+                    aspectRatio: '1 / 1',
+                    animationDelay: bulb.delay,
+                    background:
+                      'radial-gradient(circle, rgba(255, 210, 102, 0.65) 0%, rgba(255, 145, 36, 0.22) 45%, transparent 74%)',
+                    filter: 'blur(4px)',
+                  } as CSSProperties
+                }
+                className="hero-marquee-chase absolute rounded-full mix-blend-screen"
+              />
+              <span
+                style={
+                  {
+                    left: bulb.left,
+                    top: bulb.top,
+                    width: '1.25%',
+                    aspectRatio: '1 / 1',
+                    animationDelay: bulb.delay,
+                    background:
+                      'radial-gradient(circle, rgba(255, 254, 244, 0.98) 0%, rgba(255, 232, 146, 0.78) 46%, transparent 78%)',
+                  } as CSSProperties
+                }
+                className="hero-marquee-chase absolute rounded-full mix-blend-screen"
+              />
+            </div>
+          ))}
+        </div>
+
+        {/* LAYER 6: Subtle Warm Light Sweep Across Both BOOK TICKETS Buttons */}
+        <div
+          aria-hidden="true"
+          style={{ left: '73.1%', top: '1.1%', width: '9.3%', height: '4.8%' }}
+          className="pointer-events-none absolute rounded-md overflow-hidden hidden sm:block"
+        >
+          <span className="hero-btn-shine absolute inset-y-0 w-1/2 bg-gradient-to-r from-transparent via-[#FFF6D6]/65 to-transparent" />
+        </div>
+        <div
+          aria-hidden="true"
+          style={{ left: '19.3%', top: '55.4%', width: '11.7%', height: '6.2%' }}
+          className="pointer-events-none absolute rounded-lg overflow-hidden"
+        >
+          <span
+            style={{ animationDelay: '2.2s' }}
+            className="hero-btn-shine absolute inset-y-0 w-1/2 bg-gradient-to-r from-transparent via-[#FFF6D6]/60 to-transparent"
+          />
+        </div>
+
+        {/* LAYER 8: Complete Invisible Functional Layer Over Every Word, Letter, Dish, Icon & Scene Element */}
+        <div className="absolute inset-0 z-20">
+          {HERO_INTERACTIVE_REGIONS.map((region) => (
+            <button
+              key={region.id}
+              type="button"
+              aria-label={region.label}
+              title={region.label}
+              onMouseEnter={() => setHoveredLabel(region.label)}
+              onMouseLeave={() => setHoveredLabel(null)}
+              onFocus={() => setHoveredLabel(region.label)}
+              onBlur={() => setHoveredLabel(null)}
+              onClick={() => handleRegionClick(region)}
+              style={{
+                left: region.left,
+                top: region.top,
+                width: region.width,
+                height: region.height,
+                WebkitTapHighlightColor: 'transparent',
+              }}
+              className={`${INVISIBLE_HOTSPOT_CLASS} ${region.rounded ?? 'rounded'}`}
+            />
+          ))}
+
+          {/* Interactive 4 Dish Preview Thumbnails Inside the Bottom-Right Card */}
+          {BOTTOM_CARD_THUMBS.map((dish) => (
+            <button
+              key={dish.id}
+              type="button"
+              aria-label={`Preview ${dish.title}`}
+              title={`Preview ${dish.title}`}
+              onMouseEnter={() => setHoveredLabel(`${dish.title} — Preview`)}
+              onMouseLeave={() => setHoveredLabel(null)}
+              onFocus={() => setHoveredLabel(`${dish.title} — Preview`)}
+              onBlur={() => setHoveredLabel(null)}
+              onClick={() => {
+                setActiveInfo(null);
+                setActiveDish(dish);
+              }}
+              style={{
+                left: dish.left,
+                top: dish.top,
+                width: dish.width,
+                height: dish.height,
+                WebkitTapHighlightColor: 'transparent',
+              }}
+              className={`${INVISIBLE_HOTSPOT_CLASS} rounded-md`}
+            />
+          ))}
+        </div>
+        </div>
+
+        {/* Liquid Glass Live Dish Preview Popover When Clicking Any Dish/Thumbnail */}
+        {activeDish && (
+          <div className="liquid-glass-dark animate-splash-freeze fixed sm:absolute inset-x-3 bottom-[4.75rem] sm:inset-x-auto sm:bottom-4 sm:right-4 z-[60] sm:z-30 w-auto sm:w-[325px] rounded-2xl p-3.5 text-[#F8EEDB] shadow-2xl">
+            <div className="flex items-start gap-3">
+              <div className="w-16 h-16 rounded-xl overflow-hidden shrink-0 border border-[#F4D77E]/45">
+                <img
+                  src={activeDish.image}
+                  alt={activeDish.title}
+                  referrerPolicy="no-referrer"
+                  className="w-full h-full object-cover"
+                />
+              </div>
+              <div className="min-w-0 flex-1">
+                <div className="flex items-start justify-between gap-2">
+                  <p className="text-[10px] font-extrabold uppercase tracking-[0.14em] text-[#F4D77E]">
+                    {activeDish.tag}
+                  </p>
+                  <button
+                    type="button"
+                    onClick={() => setActiveDish(null)}
+                    aria-label="Close dish preview"
+                    className="text-[#F5E8CC]/80 hover:text-[#F8EEDB] cursor-pointer"
+                  >
+                    <X className="w-3.5 h-3.5" />
+                  </button>
+                </div>
+                <p className="font-editorial text-base font-bold leading-tight text-[#F8EEDB]">
+                  {activeDish.title}
+                </p>
+                <p className="mt-1 text-[11px] text-[#F5E8CC]/85 leading-snug">
+                  {activeDish.note}
+                </p>
                 <button
                   type="button"
-                  onClick={onExploreFood}
-                  className="min-h-[42px] inline-flex items-center gap-1.5 px-4 py-2 rounded-md text-xs font-extrabold uppercase tracking-[0.06em] bg-[#F5B942] hover:bg-[#e5a830] text-[#2B0C0E] cursor-pointer whitespace-nowrap"
+                  onClick={() => {
+                    const target = activeDish.target;
+                    const label = activeDish.title;
+                    setActiveDish(null);
+                    navigateWithPortal(target, { color: '#C93635', label });
+                  }}
+                  className="mt-2 inline-flex items-center gap-1 text-[11px] font-extrabold uppercase tracking-[0.08em] text-[#F4D77E] hover:underline underline-offset-4 cursor-pointer"
                 >
-                  <span>Full Menu</span>
-                  <ArrowRight className="w-3.5 h-3.5" aria-hidden="true" />
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setSelectedDish(null)}
-                  aria-label="Close dish preview"
-                  className="w-10 h-10 inline-flex items-center justify-center rounded-md border border-[#FFF4DC]/30 text-[#FFF9EE] hover:bg-[#7A1215] cursor-pointer shrink-0"
-                >
-                  <X className="w-4 h-4" />
+                  <span>{activeDish.ctaLabel ?? 'Explore Dish'}</span>
+                  <ArrowRight className="w-3 h-3" aria-hidden="true" />
                 </button>
               </div>
             </div>
           </div>
         )}
 
-        {/* Mobile-friendly accessible button strip so every option is easy to tap on small screens */}
-        <div className="sm:hidden bg-[#4A0D12] border-t border-[#F5B942]/30 px-3 py-2.5 flex items-center gap-2 overflow-x-auto no-scrollbar">
-          <button
-            type="button"
-            onClick={onBookTickets}
-            className="min-h-[38px] px-3.5 rounded-md text-[11px] font-extrabold uppercase tracking-[0.06em] bg-[#F5B942] text-[#2B0C0E] whitespace-nowrap shrink-0 cursor-pointer"
+        {/* Liquid Glass Interactive Story / Word / Letter / Image Detail Card */}
+        {activeInfo && !activeDish && (
+          <div className="liquid-glass-dark animate-splash-freeze fixed sm:absolute inset-x-3 bottom-[4.75rem] sm:inset-x-auto sm:bottom-4 sm:right-4 z-[60] sm:z-30 w-auto sm:w-[330px] rounded-2xl p-4 text-[#F8EEDB] shadow-2xl border border-[#F4D77E]/30">
+            <div className="flex items-start justify-between gap-2">
+              <p className="text-[10px] font-extrabold uppercase tracking-[0.14em] text-[#F4D77E]">
+                {activeInfo.tag ?? 'Mukh এ Rochok'}
+              </p>
+              <button
+                type="button"
+                onClick={() => setActiveInfo(null)}
+                aria-label="Close detail card"
+                className="text-[#F5E8CC]/80 hover:text-[#F8EEDB] cursor-pointer"
+              >
+                <X className="w-3.5 h-3.5" />
+              </button>
+            </div>
+            <p className="mt-1 font-editorial text-lg font-bold leading-snug text-[#F8EEDB]">
+              {activeInfo.label}
+            </p>
+            {activeInfo.note && (
+              <p className="mt-1.5 text-xs text-[#F5E8CC]/88 leading-relaxed">
+                {activeInfo.note}
+              </p>
+            )}
+            <button
+              type="button"
+              onClick={() => {
+                const target = activeInfo.target;
+                const color = activeInfo.color;
+                const label = activeInfo.ctaLabel ?? activeInfo.label;
+                setActiveInfo(null);
+                navigateWithPortal(target, { color, label });
+              }}
+              className="mt-3 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#F4D77E] hover:bg-[#E9AE32] text-[#2B1C16] text-[11px] font-extrabold uppercase tracking-[0.06em] transition-colors cursor-pointer"
+            >
+              <span>{activeInfo.ctaLabel ?? 'Explore Section'}</span>
+              <ArrowRight className="w-3 h-3" aria-hidden="true" />
+            </button>
+          </div>
+        )}
+
+        {/* Subtle Liquid Glass Hover Label */}
+        {hoveredLabel && !activeDish && !activeInfo && (
+          <div
+            aria-hidden="true"
+            className="hidden sm:flex pointer-events-none fixed bottom-6 right-6 z-40 liquid-glass-dark px-4 py-2 rounded-full items-center gap-2 text-xs font-bold tracking-[0.06em] text-[#F8EEDB]"
           >
-            Book Tickets
-          </button>
-          <button
-            type="button"
-            onClick={onExploreFood}
-            className="min-h-[38px] px-3.5 rounded-md text-[11px] font-bold uppercase tracking-[0.05em] bg-[#B91C1C] text-[#FFF9EE] whitespace-nowrap shrink-0 cursor-pointer"
-          >
-            Explore Stalls
-          </button>
-          <button
-            type="button"
-            onClick={onDiscoverConcert}
-            className="min-h-[38px] px-3 rounded-md text-[11px] font-bold text-[#FFF9EE] border border-[#F5B942]/45 whitespace-nowrap shrink-0 cursor-pointer"
-          >
-            Live Singers
-          </button>
-          <button
-            type="button"
-            onClick={onExploreFood}
-            className="min-h-[38px] px-3 rounded-md text-[11px] font-bold text-[#F5B942] border border-[#F5B942]/45 whitespace-nowrap shrink-0 cursor-pointer"
-          >
-            From ₹25 · Menu
-          </button>
-          <button
-            type="button"
-            onClick={() => scrollToId('events')}
-            className="min-h-[38px] px-3 rounded-md text-[11px] font-bold text-[#FFF9EE] border border-[#FFF4DC]/30 whitespace-nowrap shrink-0 cursor-pointer"
-          >
-            Carnival
-          </button>
-          <button
-            type="button"
-            onClick={onBookTickets}
-            className="min-h-[38px] px-3 rounded-md text-[11px] font-bold text-[#FFF9EE] border border-[#FFF4DC]/30 whitespace-nowrap shrink-0 cursor-pointer"
-          >
-            Passes
-          </button>
-          <button
-            type="button"
-            onClick={onFindUs}
-            className="min-h-[38px] px-3 rounded-md text-[11px] font-bold text-[#FFF9EE] border border-[#FFF4DC]/30 whitespace-nowrap shrink-0 cursor-pointer"
-          >
-            Find Us
-          </button>
-          <button
-            type="button"
-            onClick={() => scrollToId('contact')}
-            className="min-h-[38px] px-3 rounded-md text-[11px] font-bold text-[#FFF9EE] border border-[#FFF4DC]/30 whitespace-nowrap shrink-0 cursor-pointer"
-          >
-            Contact
-          </button>
+            <span className="w-2 h-2 rounded-full bg-[#F4D77E]" />
+            <span>{hoveredLabel}</span>
+          </div>
+        )}
+      </div>
+
+      {/* Seamless Blended Quick-Action Strip — Every Option Always Visible */}
+      <div className="relative -mt-[1px] z-20 bg-gradient-to-b from-[#2B0C08] via-[#34110C] to-[#2B120D] px-3 sm:px-4 pt-3 pb-4 sm:py-4">
+        <div className="max-w-7xl mx-auto flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+          <div className="w-full lg:w-auto grid grid-cols-3 sm:flex sm:flex-wrap items-center gap-2 text-xs">
+            <button
+              type="button"
+              onClick={() =>
+                navigateWithPortal('events', { color: '#C93635', label: 'Explore the Festival' })
+              }
+              className="min-h-[40px] inline-flex items-center justify-center gap-1.5 px-2.5 sm:px-3.5 py-2 rounded-full bg-[#F4D77E] hover:bg-[#E9AE32] text-[#2B1C16] font-extrabold shadow-[0_4px_14px_rgba(244,215,126,0.22)] transition-colors cursor-pointer whitespace-nowrap"
+            >
+              <Compass className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+              <span className="sm:hidden">Festival</span>
+              <span className="hidden sm:inline">Festival Journal</span>
+            </button>
+            <button
+              type="button"
+              onClick={onExploreFood}
+              className="min-h-[40px] inline-flex items-center justify-center gap-1.5 px-2.5 sm:px-3.5 py-2 rounded-full bg-[#F8EEDB]/12 hover:bg-[#C93635] text-[#F8EEDB] backdrop-blur-sm border border-[#F4D77E]/25 font-bold transition-colors cursor-pointer whitespace-nowrap"
+            >
+              <Utensils className="w-3.5 h-3.5 text-[#F4D77E] shrink-0" aria-hidden="true" />
+              <span className="sm:hidden">Food</span>
+              <span className="hidden sm:inline">Discover Food</span>
+            </button>
+            <button
+              type="button"
+              onClick={onDiscoverConcert}
+              className="min-h-[40px] inline-flex items-center justify-center gap-1.5 px-2.5 sm:px-3.5 py-2 rounded-full bg-[#F8EEDB]/12 hover:bg-[#C93635] text-[#F8EEDB] backdrop-blur-sm border border-[#F4D77E]/25 font-bold transition-colors cursor-pointer whitespace-nowrap"
+            >
+              <Music className="w-3.5 h-3.5 text-[#F4D77E] shrink-0" aria-hidden="true" />
+              <span className="sm:hidden">Music</span>
+              <span className="hidden sm:inline">Live Music</span>
+            </button>
+            <button
+              type="button"
+              onClick={onCookingClasses}
+              className="min-h-[40px] inline-flex items-center justify-center gap-1.5 px-2.5 sm:px-3.5 py-2 rounded-full bg-[#F8EEDB]/12 hover:bg-[#286B50] text-[#F8EEDB] backdrop-blur-sm border border-[#F4D77E]/25 font-bold transition-colors cursor-pointer whitespace-nowrap"
+            >
+              <ChefHat className="w-3.5 h-3.5 text-[#F4D77E] shrink-0" aria-hidden="true" />
+              <span className="sm:hidden">Classes</span>
+              <span className="hidden sm:inline">Cooking Classes</span>
+            </button>
+            <button
+              type="button"
+              onClick={onFindUs}
+              className="min-h-[40px] inline-flex items-center justify-center gap-1.5 px-2.5 sm:px-3.5 py-2 rounded-full bg-[#F8EEDB]/12 hover:bg-[#BD6845] text-[#F8EEDB] backdrop-blur-sm border border-[#F4D77E]/25 font-bold transition-colors cursor-pointer whitespace-nowrap"
+            >
+              <MapPin className="w-3.5 h-3.5 text-[#F4D77E] shrink-0" aria-hidden="true" />
+              <span>Directions</span>
+            </button>
+            <button
+              type="button"
+              onClick={() =>
+                navigateWithPortal('tickets', { color: '#C93635', label: 'Festival Passes' })
+              }
+              className="min-h-[40px] inline-flex items-center justify-center gap-1.5 px-2.5 sm:px-3.5 py-2 rounded-full bg-[#C93635] hover:bg-[#a62928] text-[#F8EEDB] font-extrabold shadow-[0_4px_14px_rgba(201,54,53,0.3)] transition-colors cursor-pointer whitespace-nowrap"
+            >
+              <Ticket className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+              <span>Passes</span>
+            </button>
+          </div>
+          <p className="text-[11px] font-medium text-[#F5E8CC]/80 text-center lg:text-right">
+            {config.venueName.split('(')[0].trim()}, New Town, Kolkata
+          </p>
         </div>
       </div>
 
-      {/* Subtle Butter-Yellow Culinary & Music Ticker fused seamlessly beneath the image */}
-      <div className="relative z-10 shrink-0 w-full bg-[#F4CE65] text-[#201A19] border-t border-[#F5B942]/70 py-3 overflow-hidden">
-        <div className="flex w-max animate-editorial-marquee items-center">
+      {/* Cream-on-Espresso Marquee Strip */}
+      <div className="bg-[#F5E8CC] text-[#2B1C16] border-y border-[#2B1C16]/14 overflow-hidden py-3">
+        <div className="animate-editorial-marquee flex w-max items-center gap-8 whitespace-nowrap">
           {[...MARQUEE_STRIP, ...MARQUEE_STRIP].map((item, idx) => (
-            <button
-              key={`${item.title}-${idx}`}
-              type="button"
-              onClick={onExploreFood}
-              className="inline-flex items-center gap-2.5 mx-5 text-xs sm:text-sm font-bold tracking-[0.04em] whitespace-nowrap cursor-pointer hover:text-[#7A1215] transition-colors"
-            >
-              <span>{item.title}</span>
-              <span className="text-[#7A1215] font-semibold">({item.sub})</span>
-              <span aria-hidden="true" className="ml-2 text-[#34231F]/35">
-                ·
+            <div key={`${item.title}-${idx}`} className="inline-flex items-center gap-3">
+              <span className="w-1.5 h-1.5 rounded-full bg-[#C93635]" aria-hidden="true" />
+              <span className="font-editorial text-sm sm:text-base font-bold text-[#2B1C16]">
+                {item.title}
               </span>
-            </button>
+              <span className="text-[11px] uppercase tracking-[0.14em] text-[#BD6845] font-semibold">
+                {item.sub}
+              </span>
+            </div>
           ))}
         </div>
       </div>

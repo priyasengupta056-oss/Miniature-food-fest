@@ -1,310 +1,352 @@
-import { useState, useRef } from 'react';
-import { ChevronLeft, ChevronRight, Flame } from 'lucide-react';
-import { FOOD_CATEGORIES, FoodCategory, IMAGES } from '../data/festivalData';
-import { Reveal, SafeEditorialImage } from './EditorialPrimitives';
-
-interface FoodCardProps {
-  category: FoodCategory;
-  featured?: boolean;
-}
-
-function FoodEditorialCard({ category, featured = false }: FoodCardProps) {
-  const [slideIdx, setSlideIdx] = useState(0);
-  const touchStartX = useRef<number | null>(null);
-  const slides = category.slides;
-  const total = slides.length;
-  const activeSlide = slides[slideIdx] ?? slides[0];
-
-  const prev = () => setSlideIdx((i) => (i - 1 + total) % total);
-  const next = () => setSlideIdx((i) => (i + 1) % total);
-
-  return (
-    <article
-      className={`group flex flex-col bg-[#FFF9EE] border border-[#34231F]/18 overflow-hidden transition-transform duration-300 ${
-        featured ? 'md:col-span-2 lg:col-span-2' : ''
-      }`}
-    >
-      {/* Image Viewer with Touch & Button Slide Controls */}
-      <div
-        className={`relative w-full overflow-hidden bg-[#F5EBD6] select-none ${
-          featured ? 'aspect-[16/9]' : 'aspect-[4/3]'
-        }`}
-        onTouchStart={(e) => {
-          touchStartX.current = e.touches[0]?.clientX ?? null;
-        }}
-        onTouchEnd={(e) => {
-          if (touchStartX.current === null || total <= 1) return;
-          const delta = (e.changedTouches[0]?.clientX ?? touchStartX.current) - touchStartX.current;
-          touchStartX.current = null;
-          if (Math.abs(delta) > 36) {
-            if (delta < 0) next();
-            else prev();
-          }
-        }}
-      >
-        <SafeEditorialImage
-          src={activeSlide.image}
-          alt={activeSlide.imageAlt}
-          focalPosition={activeSlide.focalPosition ?? category.focalPosition ?? 'object-center'}
-          fallbackTitle={category.name}
-          cursorLabel="Taste"
-          className="transition-transform duration-500 ease-out group-hover:scale-[1.04]"
-        />
-
-        {/* Measured bottom scrim for crisp caption legibility */}
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#201A19]/82 via-[#201A19]/10 to-transparent"
-        />
-
-        {/* Top Corner Index & Hot Indicator */}
-        <div className="absolute top-3 left-3 right-3 flex items-center justify-between gap-2 text-[10px] sm:text-[11px] font-bold tracking-[0.12em] uppercase">
-          <span className="bg-[#FFF9EE]/95 text-[#201A19] px-2 sm:px-2.5 py-1 tabular-nums">
-            {category.indexLabel} · {category.stallsCount} Stalls
-          </span>
-          {(activeSlide.isHot ?? category.isHot) && (
-            <span className="inline-flex items-center gap-1 bg-[#B91C1C] text-[#FFF9EE] px-2 sm:px-2.5 py-1 shrink-0">
-              <Flame className="w-3 h-3" aria-hidden="true" />
-              <span>Served Hot</span>
-            </span>
-          )}
-        </div>
-
-        {/* Bottom Caption + Slide Controls */}
-        <div className="absolute bottom-3 left-3 right-3 flex items-end justify-between gap-3">
-          <div className="min-w-0">
-            <p className="text-[11px] font-semibold tracking-[0.1em] uppercase text-[#F4CE65]">
-              Serving Style {slideIdx + 1}/{total}
-            </p>
-            <p className="font-editorial text-sm sm:text-base font-bold text-[#FFF9EE] truncate">
-              {activeSlide.servingStyle}
-            </p>
-          </div>
-
-          {total > 1 && (
-            <div className="flex items-center gap-1.5 shrink-0">
-              <button
-                type="button"
-                onClick={prev}
-                aria-label={`Previous serving style for ${category.name}`}
-                className="w-10 h-10 inline-flex items-center justify-center bg-[#FFF9EE]/92 hover:bg-[#B91C1C] text-[#201A19] hover:text-[#FFF9EE] border border-[#34231F]/20 transition-colors cursor-pointer"
-              >
-                <ChevronLeft className="w-4 h-4" />
-              </button>
-              <button
-                type="button"
-                onClick={next}
-                aria-label={`Next serving style for ${category.name}`}
-                className="w-10 h-10 inline-flex items-center justify-center bg-[#FFF9EE]/92 hover:bg-[#B91C1C] text-[#201A19] hover:text-[#FFF9EE] border border-[#34231F]/20 transition-colors cursor-pointer"
-              >
-                <ChevronRight className="w-4 h-4" />
-              </button>
-            </div>
-          )}
-        </div>
-      </div>
-
-      {/* Card Body */}
-      <div className="flex-1 p-5 sm:p-6 flex flex-col justify-between">
-        <div>
-          <div className="flex items-baseline justify-between gap-3">
-            <p className="text-xs font-bold tracking-[0.1em] uppercase text-[#B91C1C]">
-              {category.bengaliSub}
-            </p>
-            <p className="text-xs sm:text-sm font-extrabold text-[#201A19] tabular-nums shrink-0">
-              {category.priceTag}
-            </p>
-          </div>
-
-          <h3 className="mt-1.5 font-editorial text-xl sm:text-2xl font-bold text-[#201A19] leading-snug">
-            {category.name}
-          </h3>
-
-          <p className="mt-2 text-sm text-[#34231F] leading-relaxed">
-            {category.shortCaption}
-          </p>
-        </div>
-
-        {/* Unboxed typographic highlights */}
-        <div className="mt-5 pt-4 border-t border-[#34231F]/15 text-xs font-medium text-[#34231F]/85">
-          {category.highlights.join(' · ')}
-        </div>
-      </div>
-    </article>
-  );
-}
+import { useCallback, useEffect, useRef, useState, type TouchEvent } from 'react';
+import {
+  ArrowLeft,
+  ArrowRight,
+  Utensils,
+  X,
+} from 'lucide-react';
+import {
+  FOOD_CATEGORIES,
+  FoodCategory,
+} from '../data/festivalData';
+import { SafeEditorialImage } from './EditorialPrimitives';
+import { PartialTextHeading } from './MotionEffects';
+import { FoodZonesFlipBook } from './FoodZonesFlipBook';
 
 interface FoodUniverseSectionProps {
   onStallRegistration: () => void;
 }
 
-export function FoodUniverseSection({ onStallRegistration }: FoodUniverseSectionProps) {
-  const [activeFilter, setActiveFilter] = useState<string>('all');
+export function FoodUniverseSection({
+  onStallRegistration,
+}: FoodUniverseSectionProps) {
+  const [orbitIndex, setOrbitIndex] = useState(0);
+  const [orbitDir, setOrbitDir] = useState<'next' | 'prev'>('next');
+  const [orbitPaused, setOrbitPaused] = useState(false);
+  const [activeLightbox, setActiveLightbox] = useState<FoodCategory | null>(null);
+  const [lightboxSlideIdx, setLightboxSlideIdx] = useState(0);
+  const touchStartXRef = useRef<number | null>(null);
 
-  const visibleCategories =
-    activeFilter === 'all'
-      ? FOOD_CATEGORIES
-      : FOOD_CATEGORIES.filter((cat) => cat.id === activeFilter);
+  const safeOrbitIndex = orbitIndex % FOOD_CATEGORIES.length;
+  const centerCat = FOOD_CATEGORIES[safeOrbitIndex];
+  const prevCat =
+    FOOD_CATEGORIES[(safeOrbitIndex - 1 + FOOD_CATEGORIES.length) % FOOD_CATEGORIES.length];
+  const nextCat = FOOD_CATEGORIES[(safeOrbitIndex + 1) % FOOD_CATEGORIES.length];
+
+  const orbitStep = useCallback((delta: number) => {
+    setOrbitDir(delta >= 0 ? 'next' : 'prev');
+    setOrbitIndex((prev) => (prev + delta + FOOD_CATEGORIES.length) % FOOD_CATEGORIES.length);
+  }, []);
+
+  useEffect(() => {
+    if (orbitPaused || activeLightbox) return;
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+
+    const timer = window.setInterval(() => {
+      setOrbitDir('next');
+      setOrbitIndex((prev) => (prev + 1) % FOOD_CATEGORIES.length);
+    }, 3600);
+
+    return () => window.clearInterval(timer);
+  }, [orbitPaused, activeLightbox, orbitIndex]);
+
+  const handleTouchStart = (e: TouchEvent<HTMLDivElement>) => {
+    setOrbitPaused(true);
+    touchStartXRef.current = e.touches[0]?.clientX ?? null;
+  };
+
+  const handleTouchEnd = (e: TouchEvent<HTMLDivElement>) => {
+    if (touchStartXRef.current !== null) {
+      const endX = e.changedTouches[0]?.clientX ?? touchStartXRef.current;
+      const diff = touchStartXRef.current - endX;
+      if (Math.abs(diff) > 40) {
+        orbitStep(diff > 0 ? 1 : -1);
+      }
+      touchStartXRef.current = null;
+    }
+    setOrbitPaused(false);
+  };
+
+  const openCategoryLightbox = (cat: FoodCategory, initialSlideIdx = 0) => {
+    setActiveLightbox(cat);
+    setLightboxSlideIdx(Math.max(0, initialSlideIdx));
+  };
+
+  const fadeClass =
+    orbitDir === 'next' ? 'animate-orbit-fade-next' : 'animate-orbit-fade-prev';
 
   return (
     <section
       id="food-gallery"
-      className="bg-[#F5EBD6] text-[#201A19] border-b border-[#34231F]/15"
+      className="border-b border-[#2B1C16]/14 text-[#2B1C16]"
     >
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 sm:py-24">
-        <Reveal>
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-end pb-8 border-b border-[#34231F]/18">
-            <div className="lg:col-span-8">
-              <p lang="bn" className="font-bengali text-base sm:text-lg font-bold text-[#B91C1C]">
-                ছোটো ছোটো খাবার, বড়ো বড়ো আনন্দ!
-              </p>
-              <p className="mt-1 text-xs font-bold tracking-[0.16em] uppercase text-[#34231F]/75">
-                Chhoto Chhoto Khabar · Boro Boro Anondo
-              </p>
-              <h2 className="mt-2 font-editorial font-black text-[clamp(2rem,4.5vw,3.4rem)] leading-[1.05] text-[#201A19] text-balance">
-                60 Food Stalls. One Grand Food Carnival.
-              </h2>
-            </div>
-            <div className="lg:col-span-4">
-              <p className="text-sm text-[#34231F] leading-relaxed">
-                Smaller, affordable tasting portions crafted so you can explore every corner of
-                the carnival — slide each dish card to inspect every serving style.
-              </p>
-            </div>
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-14 sm:py-24">
+        {/* Section Header */}
+        <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6 pb-8 border-b border-[#2B1C16]/18">
+          <div className="max-w-3xl">
+            <p className="inline-flex items-center gap-1.5 text-xs font-extrabold tracking-[0.18em] uppercase text-[#C93635]">
+              <Utensils className="w-4 h-4" aria-hidden="true" />
+              <span>Culinary Exploration</span>
+            </p>
+            <PartialTextHeading
+              text="Spin the Tasting Orbit."
+              accentWord="Orbit."
+              accentClassName="italic text-[#C93635]"
+              className="mt-2 font-editorial font-black text-[clamp(2rem,4.6vw,3.4rem)] leading-[1.04] text-[#2B1C16]"
+            />
+            <p className="mt-3 text-sm sm:text-base text-[#4A3329] leading-relaxed max-w-2xl">
+              Swipe or cycle through our curated regional food clusters—from crispy Kolkata
+              puchkas to copper-handi biryani, banana-leaf tiffins, and clay-pot sweets.
+            </p>
           </div>
-        </Reveal>
 
-        {/* Three Culinary Value Statements */}
-        <Reveal delayMs={60}>
-          <div className="grid grid-cols-1 sm:grid-cols-3 border-b border-[#34231F]/18 divide-y sm:divide-y-0 sm:divide-x divide-[#34231F]/15">
-            <div className="py-5 sm:pr-6">
-              <p className="font-editorial text-lg font-bold text-[#201A19]">Miniature Portions</p>
-              <p className="mt-1 text-xs sm:text-sm text-[#34231F]/85">
-                Tasting-sized plates priced to explore more kitchens in one evening.
-              </p>
-            </div>
-            <div className="py-5 sm:px-6">
-              <p className="font-editorial text-lg font-bold text-[#201A19]">
-                Bangaliana to Street Icons
-              </p>
-              <p className="mt-1 text-xs sm:text-sm text-[#34231F]/85">
-                Bengali classics alongside North, South, Mughlai &amp; Tangra flavours.
-              </p>
-            </div>
-            <div className="py-5 sm:pl-6">
-              <p className="font-editorial text-lg font-bold text-[#201A19]">
-                Fresh Live Counters
-              </p>
-              <p className="mt-1 text-xs sm:text-sm text-[#34231F]/85">
-                Piping-hot grills, handis, festive thandai &amp; earthen kulhad chai.
-              </p>
-            </div>
-          </div>
-        </Reveal>
-
-        {/* Interactive Cuisine Filter Tabs */}
-        <div
-          role="tablist"
-          aria-label="Filter food categories"
-          className="mt-7 sm:mt-8 flex overflow-x-auto no-scrollbar sm:flex-wrap -mx-4 px-4 sm:mx-0 sm:px-0 items-center gap-2 pb-2"
-        >
           <button
             type="button"
-            role="tab"
-            aria-selected={activeFilter === 'all'}
-            onClick={() => setActiveFilter('all')}
-            className={`min-h-[42px] px-4 py-2 text-xs sm:text-sm font-bold whitespace-nowrap shrink-0 cursor-pointer border transition-colors ${
-              activeFilter === 'all'
-                ? 'bg-[#B91C1C] text-[#FFF9EE] border-[#B91C1C]'
-                : 'bg-[#FFF9EE] text-[#201A19] border-[#34231F]/20 hover:border-[#B91C1C]'
-            }`}
+            onClick={onStallRegistration}
+            className="w-full sm:w-auto min-h-[46px] inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-lg text-xs font-extrabold uppercase tracking-[0.08em] bg-[#2B1C16] hover:bg-[#C93635] text-[#F8EEDB] transition-colors cursor-pointer shrink-0"
           >
-            All 8 Cuisines (60 Stalls)
+            <span>Food Stall Registration</span>
+            <ArrowRight className="w-4 h-4" aria-hidden="true" />
           </button>
-          {FOOD_CATEGORIES.map((cat) => {
-            const active = activeFilter === cat.id;
-            return (
-              <button
-                key={cat.id}
-                type="button"
-                role="tab"
-                aria-selected={active}
-                onClick={() => setActiveFilter(cat.id)}
-                className={`min-h-[42px] px-4 py-2 text-xs sm:text-sm font-semibold whitespace-nowrap shrink-0 cursor-pointer border transition-colors ${
-                  active
-                    ? 'bg-[#F4CE65] text-[#201A19] border-[#201A19]'
-                    : 'bg-[#FFF9EE] text-[#34231F] border-[#34231F]/20 hover:border-[#B91C1C]'
-                }`}
-              >
-                {cat.name}
-              </button>
-            );
-          })}
         </div>
 
-        {/* Asymmetrical Showcase Grid */}
+        {/* ORBIT SWIPE Interactive Auto-Swipe Carousel */}
         <div
-          className={`mt-8 grid gap-6 ${
-            visibleCategories.length === 1
-              ? 'grid-cols-1 max-w-xl mx-auto'
-              : 'grid-cols-1 md:grid-cols-2 lg:grid-cols-3'
-          }`}
+          onTouchStart={handleTouchStart}
+          onTouchEnd={handleTouchEnd}
+          onMouseEnter={() => setOrbitPaused(true)}
+          onMouseLeave={() => setOrbitPaused(false)}
+          className="mt-10 relative rounded-3xl bg-[#F8EEDB]/85 border border-[#2B1C16]/16 px-4 sm:px-8 py-10 overflow-hidden"
         >
-          {visibleCategories.map((category, idx) => (
-            <Reveal key={category.id} delayMs={(idx % 3) * 70}>
-              <FoodEditorialCard
-                category={category}
-                featured={activeFilter === 'all' && idx === 0}
-              />
-            </Reveal>
-          ))}
-        </div>
-
-        {/* Sunny Butter-Yellow 60 Food Stalls Pavilion CTA Spread */}
-        <Reveal delayMs={80}>
+          {/* Decorative orbital rings */}
           <div
-            id="stalls"
-            className="mt-16 bg-[#F4CE65] text-[#201A19] border-2 border-[#34231F]/25 p-6 sm:p-10 lg:p-12"
-          >
-            <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
-              <div className="lg:col-span-7">
-                <p className="text-xs font-extrabold tracking-[0.18em] uppercase text-[#B91C1C]">
-                  60 Food Stalls Pavilion
-                </p>
-                <h3 className="mt-2 font-editorial text-2xl sm:text-4xl font-black text-[#201A19] leading-tight text-balance">
-                  Book Your Food Stall at Kolkata&apos;s Biggest Miniature Carnival
-                </h3>
-                <p className="mt-4 text-xs sm:text-sm font-medium text-[#34231F] leading-relaxed tabular-nums">
-                  {FOOD_CATEGORIES.map((c) => `${c.stallsCount} ${c.name}`).join(' · ')}
-                </p>
+            aria-hidden="true"
+            className="pointer-events-none absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 w-[320px] h-[320px] sm:w-[540px] sm:h-[540px] rounded-full border border-dashed border-[#BD6845]/35"
+          />
 
-                <div className="mt-6 sm:mt-7 flex flex-col sm:flex-row sm:items-center gap-3.5 sm:gap-4">
-                  <button
-                    type="button"
-                    onClick={onStallRegistration}
-                    className="w-full sm:w-auto min-h-[48px] px-8 py-3.5 text-xs sm:text-sm font-bold tracking-[0.08em] uppercase bg-[#B91C1C] hover:bg-[#7A1215] text-[#FFF9EE] transition-colors whitespace-nowrap cursor-pointer shadow-sm"
-                  >
-                    Stall Registration
-                  </button>
-                  <p className="text-xs font-semibold text-[#34231F] text-center sm:text-left">
-                    Open for kitchens, home chefs &amp; street icons
-                  </p>
+          <div className="relative z-10 grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
+            {/* Left Satellite Preview */}
+            <button
+              type="button"
+              onClick={() => orbitStep(-1)}
+              className="hidden lg:flex lg:col-span-3 flex-col items-center text-center group cursor-pointer opacity-75 hover:opacity-100 transition-opacity"
+            >
+              <div className="w-36 h-36 rounded-full overflow-hidden border-2 border-[#2B1C16]/20 shadow-md transition-transform duration-300 group-hover:scale-105">
+                <SafeEditorialImage
+                  key={`prev-${prevCat.id}`}
+                  src={prevCat.image}
+                  alt={prevCat.imageAlt}
+                  className={fadeClass}
+                />
+              </div>
+              <span className="mt-3 text-[10px] font-extrabold uppercase tracking-[0.14em] text-[#BD6845]">
+                ← Previous
+              </span>
+              <span
+                key={`prev-label-${prevCat.id}`}
+                className="animate-dish-text mt-0.5 font-editorial text-lg font-bold text-[#2B1C16]"
+              >
+                {prevCat.name}
+              </span>
+            </button>
+
+            {/* Central Focal Platter */}
+            <div className="lg:col-span-6 flex flex-col items-center text-center">
+              <div className="relative">
+                <button
+                  type="button"
+                  onClick={() => openCategoryLightbox(centerCat)}
+                  aria-label={`Inspect ${centerCat.name}`}
+                  className="group relative w-[228px] h-[228px] sm:w-[300px] sm:h-[300px] rounded-full overflow-hidden border-4 border-[#F8EEDB] ring-2 ring-[#C93635]/45 shadow-[0_26px_54px_-18px_rgba(43,28,22,0.34)] block cursor-pointer"
+                >
+                  <SafeEditorialImage
+                    key={centerCat.id}
+                    src={centerCat.image}
+                    alt={centerCat.imageAlt}
+                    cursorLabel="View"
+                    className={`${fadeClass} transition-transform duration-500 group-hover:scale-105`}
+                  />
+                </button>
+
+                {/* Liquid Glass Controls pinned cleanly beside platter */}
+                <button
+                  type="button"
+                  onClick={() => orbitStep(-1)}
+                  aria-label="Orbit previous food category"
+                  className="liquid-glass absolute top-1/2 -left-2 sm:-left-6 -translate-y-1/2 w-11 h-11 rounded-full flex items-center justify-center text-[#2B1C16] hover:bg-[#C93635] hover:text-[#F8EEDB] transition-colors cursor-pointer"
+                >
+                  <ArrowLeft className="w-4 h-4" />
+                </button>
+                <button
+                  type="button"
+                  onClick={() => orbitStep(1)}
+                  aria-label="Orbit next food category"
+                  className="liquid-glass absolute top-1/2 -right-2 sm:-right-6 -translate-y-1/2 w-11 h-11 rounded-full flex items-center justify-center text-[#2B1C16] hover:bg-[#C93635] hover:text-[#F8EEDB] transition-colors cursor-pointer"
+                >
+                  <ArrowRight className="w-4 h-4" />
+                </button>
+              </div>
+
+              <div key={`info-${centerCat.id}`} className={`${fadeClass} mt-6 max-w-md`}>
+                <p className="text-xs font-extrabold uppercase tracking-[0.16em] text-[#C93635]">
+                  {centerCat.indexLabel} · {centerCat.bengaliSub}
+                </p>
+                <h3 className="mt-1 font-editorial text-2xl sm:text-3xl font-black text-[#2B1C16]">
+                  {centerCat.name}
+                </h3>
+                <p className="mt-2 text-sm text-[#4A3329] leading-relaxed">
+                  {centerCat.shortCaption}
+                </p>
+                <div className="mt-4 flex flex-wrap justify-center gap-2">
+                  {centerCat.highlights.map((h) => (
+                    <span
+                      key={h}
+                      className="px-2.5 py-1 rounded-md bg-[#F5E8CC] border border-[#2B1C16]/14 text-[11px] font-semibold text-[#2B1C16]"
+                    >
+                      {h}
+                    </span>
+                  ))}
                 </div>
               </div>
 
-              <div className="lg:col-span-5">
-                <div className="relative aspect-[4/3] overflow-hidden bg-[#FFF9EE] border-2 border-[#FFF9EE] shadow-lg">
-                  <SafeEditorialImage
-                    src={IMAGES.miniBurgersHand}
-                    alt="Miniature sliders held in palm showcasing bite-sized carnival food portions"
-                    cursorLabel="Stalls"
-                  />
+              {/* Minimal Auto-Swipe Progress Dots */}
+              <div className="mt-6 flex items-center justify-center gap-1.5">
+                {FOOD_CATEGORIES.map((cat, idx) => {
+                  const active = idx === safeOrbitIndex;
+                  return (
+                    <button
+                      key={cat.id}
+                      type="button"
+                      aria-label={`Show ${cat.name}`}
+                      onClick={() => {
+                        setOrbitDir(idx >= safeOrbitIndex ? 'next' : 'prev');
+                        setOrbitIndex(idx);
+                      }}
+                      className={`h-1.5 rounded-full transition-all duration-300 cursor-pointer ${
+                        active
+                          ? 'w-7 bg-[#C93635]'
+                          : 'w-1.5 bg-[#2B1C16]/25 hover:bg-[#2B1C16]/45'
+                      }`}
+                    />
+                  );
+                })}
+              </div>
+            </div>
+
+            {/* Right Satellite Preview */}
+            <button
+              type="button"
+              onClick={() => orbitStep(1)}
+              className="hidden lg:flex lg:col-span-3 flex-col items-center text-center group cursor-pointer opacity-75 hover:opacity-100 transition-opacity"
+            >
+              <div className="w-36 h-36 rounded-full overflow-hidden border-2 border-[#2B1C16]/20 shadow-md transition-transform duration-300 group-hover:scale-105">
+                <SafeEditorialImage
+                  key={`next-${nextCat.id}`}
+                  src={nextCat.image}
+                  alt={nextCat.imageAlt}
+                  className={fadeClass}
+                />
+              </div>
+              <span className="mt-3 text-[10px] font-extrabold uppercase tracking-[0.14em] text-[#BD6845]">
+                Next →
+              </span>
+              <span
+                key={`next-label-${nextCat.id}`}
+                className="animate-dish-text mt-0.5 font-editorial text-lg font-bold text-[#2B1C16]"
+              >
+                {nextCat.name}
+              </span>
+            </button>
+          </div>
+        </div>
+
+        {/* Full-Section 3D Book Flip Experience for All Food Zones */}
+        <FoodZonesFlipBook onInspectCategory={openCategoryLightbox} />
+      </div>
+
+      {/* Category Detail Lightbox Modal */}
+      {activeLightbox && (
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="food-lightbox-title"
+          className="fixed inset-0 z-[85] bg-[#2B1C16]/82 backdrop-blur-xs flex items-center justify-center p-4"
+          onClick={() => setActiveLightbox(null)}
+        >
+          <div
+            className="bg-[#F8EEDB] text-[#2B1C16] border-2 border-[#2B1C16]/25 rounded-2xl max-w-3xl w-full overflow-hidden shadow-2xl"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="px-5 py-4 bg-[#F5E8CC] border-b border-[#2B1C16]/15 flex items-center justify-between gap-4">
+              <div>
+                <p className="text-[11px] font-extrabold uppercase tracking-[0.14em] text-[#C93635]">
+                  {activeLightbox.clusterLabel} · {activeLightbox.bengaliSub}
+                </p>
+                <h3
+                  id="food-lightbox-title"
+                  className="font-editorial text-xl sm:text-2xl font-black text-[#2B1C16]"
+                >
+                  {activeLightbox.name}
+                </h3>
+              </div>
+              <button
+                type="button"
+                onClick={() => setActiveLightbox(null)}
+                aria-label="Close food zone details"
+                className="w-10 h-10 inline-flex items-center justify-center rounded-lg border border-[#2B1C16]/25 hover:bg-[#2B1C16] hover:text-[#F8EEDB] cursor-pointer"
+              >
+                <X className="w-5 h-5" />
+              </button>
+            </div>
+
+            <div className="p-5 sm:p-6 space-y-5">
+              <div className="relative aspect-[16/10] rounded-xl overflow-hidden bg-[#2B1C16]">
+                <SafeEditorialImage
+                  src={activeLightbox.slides[lightboxSlideIdx]?.image ?? activeLightbox.image}
+                  alt={activeLightbox.slides[lightboxSlideIdx]?.imageAlt ?? activeLightbox.imageAlt}
+                />
+                <span className="liquid-glass-dark absolute bottom-3 left-3 px-3 py-1.5 rounded-lg text-xs font-bold text-[#F8EEDB]">
+                  {activeLightbox.slides[lightboxSlideIdx]?.servingStyle}
+                </span>
+              </div>
+
+              {activeLightbox.slides.length > 1 && (
+                <div className="flex flex-wrap gap-2">
+                  {activeLightbox.slides.map((slide, idx) => (
+                    <button
+                      key={slide.servingStyle}
+                      type="button"
+                      onClick={() => setLightboxSlideIdx(idx)}
+                      className={`px-3 py-1.5 rounded-lg text-xs font-bold border cursor-pointer ${
+                        idx === lightboxSlideIdx
+                          ? 'bg-[#C93635] text-[#F8EEDB] border-[#C93635]'
+                          : 'bg-[#F5E8CC] text-[#2B1C16] border-[#2B1C16]/18'
+                      }`}
+                    >
+                      {slide.servingStyle}
+                    </button>
+                  ))}
                 </div>
+              )}
+
+              <p className="text-sm text-[#4A3329] leading-relaxed">
+                {activeLightbox.shortCaption}
+              </p>
+
+              <div className="flex flex-wrap gap-2">
+                {activeLightbox.highlights.map((h) => (
+                  <span
+                    key={h}
+                    className="px-3 py-1.5 rounded-lg bg-[#F5E8CC] border border-[#2B1C16]/15 text-xs font-semibold text-[#2B1C16]"
+                  >
+                    {h}
+                  </span>
+                ))}
               </div>
             </div>
           </div>
-        </Reveal>
-      </div>
+        </div>
+      )}
     </section>
   );
 }

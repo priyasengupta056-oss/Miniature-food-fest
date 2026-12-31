@@ -1,250 +1,184 @@
-import { useEffect, useState } from 'react';
-import { ChevronLeft, ChevronRight, Pause, Play, Sparkles } from 'lucide-react';
+import { useEffect, useRef, useState, type TouchEvent } from 'react';
+import { ChevronLeft, ChevronRight, Pause, Play } from 'lucide-react';
 import { ALL_INDIA_DISHES } from '../data/festivalData';
-import { Reveal, SafeEditorialImage } from './EditorialPrimitives';
+import { SafeEditorialImage } from './EditorialPrimitives';
+import { PartialTextHeading } from './MotionEffects';
 
 export function AllIndiaFlavoursSection() {
   const [activeIndex, setActiveIndex] = useState(0);
-  const [hoverPaused, setHoverPaused] = useState(false);
-  const [manualPaused, setManualPaused] = useState(false);
-
+  const [autoPlay, setAutoPlay] = useState(true);
+  const touchStartXRef = useRef<number | null>(null);
   const total = ALL_INDIA_DISHES.length;
-  const activeDish = ALL_INDIA_DISHES[activeIndex] ?? ALL_INDIA_DISHES[0];
-  const isPaused = hoverPaused || manualPaused;
+  const activeDish = ALL_INDIA_DISHES[activeIndex];
 
   useEffect(() => {
-    if (
-      typeof window === 'undefined' ||
-      window.matchMedia('(prefers-reduced-motion: reduce)').matches ||
-      isPaused
-    ) {
-      return;
-    }
+    if (!autoPlay) return;
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
 
     const timer = window.setInterval(() => {
       setActiveIndex((prev) => (prev + 1) % total);
-    }, 2800);
-
+    }, 3400);
     return () => window.clearInterval(timer);
-  }, [activeIndex, isPaused, total]);
+  }, [autoPlay, total]);
 
-  const handlePrev = () => setActiveIndex((prev) => (prev - 1 + total) % total);
-  const handleNext = () => setActiveIndex((prev) => (prev + 1) % total);
+  const goPrev = () => {
+    setAutoPlay(false);
+    setActiveIndex((prev) => (prev - 1 + total) % total);
+  };
+
+  const goNext = () => {
+    setAutoPlay(false);
+    setActiveIndex((prev) => (prev + 1) % total);
+  };
+
+  const handleTouchStart = (e: TouchEvent<HTMLDivElement>) => {
+    touchStartXRef.current = e.touches[0]?.clientX ?? null;
+  };
+
+  const handleTouchEnd = (e: TouchEvent<HTMLDivElement>) => {
+    if (touchStartXRef.current === null) return;
+    const endX = e.changedTouches[0]?.clientX ?? touchStartXRef.current;
+    const diff = touchStartXRef.current - endX;
+    if (Math.abs(diff) > 40) {
+      if (diff > 0) goNext();
+      else goPrev();
+    }
+    touchStartXRef.current = null;
+  };
 
   return (
     <section
       id="flavours-of-india"
-      className="bg-[#F4CE65]/30 text-[#201A19] border-b border-[#34231F]/15 overflow-x-clip"
+      className="bg-[#F5E8CC] text-[#2B1C16] border-b border-[#2B1C16]/14"
     >
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 sm:py-24">
-        <Reveal>
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-end pb-6 sm:pb-8 border-b border-[#34231F]/18">
-            <div className="lg:col-span-8">
-              <p className="text-xs font-bold tracking-[0.18em] uppercase text-[#B91C1C]">
-                All-India Culinary Pop-Out Feast · {total} Signature Flavours
-              </p>
-              <h2 className="mt-2 font-editorial font-black text-[clamp(1.9rem,4.4vw,3.35rem)] leading-[1.06] text-[#201A19] text-balance">
-                Every Corner of India, Popped Into One Joyful Feast
-              </h2>
-            </div>
-            <div className="lg:col-span-4">
-              <p className="text-sm text-[#34231F] leading-relaxed">
-                From buttery Punjabi kulchas and Bengali kosha-mishti-doi to Himalayan jhol momos,
-                Mumbai vada pav, South Indian dosa, spicy chaat &amp; steaming kulhad chai — watch
-                each flavour pop smoothly forward.
-              </p>
-            </div>
-          </div>
-        </Reveal>
-
-        {/* Featured Smooth Pop-Out Dish Showcase Stage */}
-        <div
-          onMouseEnter={() => setHoverPaused(true)}
-          onMouseLeave={() => setHoverPaused(false)}
-          className="mt-6 sm:mt-8 bg-[#FFF9EE] border-2 border-[#34231F]/20 shadow-xl overflow-hidden"
-        >
-          {/* Animated Dish Transition Progress Bar */}
-          <div className="h-1.5 w-full bg-[#F5EBD6] overflow-hidden">
-            {!isPaused && (
-              <div
-                key={`progress-${activeDish.id}`}
-                className="h-full w-full bg-[#B91C1C] animate-dish-progress"
-              />
-            )}
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-14 sm:py-24">
+        <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6 pb-8 border-b border-[#2B1C16]/18">
+          <div className="max-w-3xl">
+            <p className="text-xs font-extrabold tracking-[0.18em] uppercase text-[#C93635]">
+              All-India Miniature Showcase
+            </p>
+            <PartialTextHeading
+              text="Discover the Flavours."
+              accentWord="Flavours."
+              accentClassName="italic text-[#C93635]"
+              className="mt-2 font-editorial font-black text-[clamp(2rem,4.6vw,3.4rem)] leading-[1.04] text-[#2B1C16]"
+            />
+            <p className="mt-3 text-sm sm:text-base text-[#4A3329] leading-relaxed max-w-2xl">
+              From royal Bengali thalis and street chaat to crisp banana-leaf dosas and steaming
+              Himalayan momos—explore regional Indian culinary craft through expressive bite-sized
+              portions.
+            </p>
           </div>
 
-          <div className="grid grid-cols-1 lg:grid-cols-12 items-stretch">
-            {/* Pop-Out Dish Photograph */}
-            <div className="lg:col-span-6 p-3 sm:p-5 bg-[#F5EBD6]/70 flex items-center justify-center overflow-hidden">
+          <div className="flex items-center gap-2 shrink-0">
+            <button
+              type="button"
+              onClick={goPrev}
+              aria-label="Previous regional dish"
+              className="w-11 h-11 inline-flex items-center justify-center rounded-lg border border-[#2B1C16]/25 bg-[#F8EEDB] hover:bg-[#2B1C16] hover:text-[#F8EEDB] transition-colors cursor-pointer"
+            >
+              <ChevronLeft className="w-5 h-5" />
+            </button>
+            <button
+              type="button"
+              onClick={() => setAutoPlay((p) => !p)}
+              aria-label={autoPlay ? 'Pause dish reel' : 'Play dish reel'}
+              className="w-11 h-11 inline-flex items-center justify-center rounded-lg border border-[#2B1C16]/25 bg-[#F4D77E] hover:bg-[#E9AE32] text-[#2B1C16] transition-colors cursor-pointer"
+            >
+              {autoPlay ? <Pause className="w-4 h-4" /> : <Play className="w-4 h-4" />}
+            </button>
+            <button
+              type="button"
+              onClick={goNext}
+              aria-label="Next regional dish"
+              className="w-11 h-11 inline-flex items-center justify-center rounded-lg border border-[#2B1C16]/25 bg-[#F8EEDB] hover:bg-[#C93635] hover:border-[#C93635] hover:text-[#F8EEDB] transition-colors cursor-pointer"
+            >
+              <ChevronRight className="w-5 h-5" />
+            </button>
+          </div>
+        </div>
+
+        {/* SPLASH FREEZE Reveal Stage */}
+        <div className="mt-10 grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+          <div className="lg:col-span-7 relative">
+            <div
+              onTouchStart={handleTouchStart}
+              onTouchEnd={handleTouchEnd}
+              className="relative aspect-[4/3] sm:aspect-[16/11] rounded-2xl sm:rounded-3xl overflow-hidden bg-[#E7D5AE] border-2 border-[#2B1C16]/16 shadow-[0_24px_56px_-22px_rgba(43,28,22,0.3)] flex items-center justify-center"
+            >
               <div
-                key={`photo-${activeDish.id}`}
-                className="animate-circle-fade relative w-52 h-52 sm:w-68 sm:h-68 aspect-square rounded-full overflow-hidden bg-[#FFF9EE] border-4 border-[#B91C1C] shadow-2xl mx-auto"
+                key={activeDish.id}
+                className="animate-splash-freeze w-full h-full"
               >
                 <SafeEditorialImage
                   src={activeDish.image}
                   alt={activeDish.imageAlt}
-                  eager
-                  cursorLabel={activeDish.regionTag}
-                  className={!isPaused ? 'animate-dish-kenburns' : ''}
+                  cursorLabel="Taste"
                 />
-                <div
-                  aria-hidden="true"
-                  className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#201A19]/45 via-transparent to-transparent"
-                />
-                <div className="absolute top-3 left-3 flex items-center gap-2">
-                  <span className="inline-flex items-center gap-1.5 bg-[#B91C1C] text-[#FFF9EE] px-3 py-1 text-xs font-extrabold uppercase tracking-[0.12em] shadow">
-                    <Sparkles className="w-3.5 h-3.5 text-[#F4CE65]" aria-hidden="true" />
-                    <span>{activeDish.regionTag}</span>
-                  </span>
-                </div>
-                <span className="absolute bottom-3 right-3 bg-[#FFF9EE]/95 text-[#201A19] px-2.5 py-1 text-xs font-bold tabular-nums">
-                  {String(activeIndex + 1).padStart(2, '0')} / {String(total).padStart(2, '0')}
-                </span>
+              </div>
+
+              {/* Liquid Glass tasting overlay tag */}
+              <div className="liquid-glass-dark absolute bottom-3 left-3 right-3 sm:bottom-4 sm:left-4 sm:right-auto rounded-xl px-3.5 py-2.5 sm:px-4 sm:py-3 text-[#F8EEDB] max-w-sm">
+                <p className="text-[10px] font-extrabold uppercase tracking-[0.14em] sm:tracking-[0.16em] text-[#F4D77E]">
+                  {activeDish.regionTag} · {activeDish.flavourNote}
+                </p>
+                <p className="mt-0.5 font-editorial text-base sm:text-lg font-bold leading-tight">
+                  {activeDish.dishTitle}
+                </p>
               </div>
             </div>
 
-            {/* Pop-Out Dish Editorial Details & Controls */}
-            <div className="lg:col-span-6 p-5 sm:p-8 lg:p-10 flex flex-col justify-between bg-[#FFF9EE]">
-              <div key={`text-${activeDish.id}`} className="animate-dish-text">
-                <div className="flex flex-wrap items-center gap-2 text-xs font-extrabold uppercase tracking-[0.14em] text-[#B91C1C]">
-                  <span>Now Popping Forward</span>
-                  <span aria-hidden="true" className="text-[#34231F]/35">
-                    ·
-                  </span>
-                  <span className="text-[#34231F]">{activeDish.flavourNote}</span>
-                </div>
-
-                <h3 className="mt-3 font-editorial text-2xl sm:text-4xl font-black text-[#201A19] leading-[1.1]">
-                  {activeDish.dishTitle}
-                </h3>
-
-                <p className="mt-3 text-sm sm:text-base text-[#34231F] leading-relaxed max-w-xl">
-                  {activeDish.tastingNote}
-                </p>
-
-                <div className="mt-5 pt-4 border-t border-[#34231F]/15 flex flex-wrap items-center gap-x-4 gap-y-1 text-xs font-semibold text-[#34231F]/80">
-                  <span>Region: {activeDish.regionTag}</span>
-                  <span aria-hidden="true">·</span>
-                  <span>Served Hot &amp; Miniature at City Square Ground, New Town</span>
-                </div>
-              </div>
-
-              {/* Controls Row */}
-              <div className="mt-6 pt-5 border-t border-[#34231F]/15 flex flex-wrap items-center justify-between gap-3">
-                <div className="flex items-center gap-2">
-                  <button
-                    type="button"
-                    onClick={handlePrev}
-                    aria-label="Previous dish"
-                    className="w-10 h-10 inline-flex items-center justify-center bg-[#F5EBD6] hover:bg-[#B91C1C] text-[#201A19] hover:text-[#FFF9EE] border border-[#34231F]/20 transition-colors cursor-pointer"
-                  >
-                    <ChevronLeft className="w-4 h-4" />
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => setManualPaused((p) => !p)}
-                    aria-label={manualPaused ? 'Play dish transitions' : 'Pause dish transitions'}
-                    className="h-10 px-3.5 inline-flex items-center gap-1.5 bg-[#F4CE65] hover:bg-[#e5be53] text-[#201A19] border border-[#34231F]/20 text-xs font-bold uppercase tracking-[0.06em] transition-colors cursor-pointer"
-                  >
-                    {manualPaused ? (
-                      <>
-                        <Play className="w-3.5 h-3.5" aria-hidden="true" />
-                        <span>Play</span>
-                      </>
-                    ) : (
-                      <>
-                        <Pause className="w-3.5 h-3.5" aria-hidden="true" />
-                        <span>Pause</span>
-                      </>
-                    )}
-                  </button>
-                  <button
-                    type="button"
-                    onClick={handleNext}
-                    aria-label="Next dish"
-                    className="w-10 h-10 inline-flex items-center justify-center bg-[#F5EBD6] hover:bg-[#B91C1C] text-[#201A19] hover:text-[#FFF9EE] border border-[#34231F]/20 transition-colors cursor-pointer"
-                  >
-                    <ChevronRight className="w-4 h-4" />
-                  </button>
-                </div>
-
-                <p className="text-[11px] font-bold uppercase tracking-[0.1em] text-[#34231F]/70">
-                  Tap any cuisine below to pop it up
-                </p>
-              </div>
+            {/* Subtle Autoplay Progress */}
+            <div className="mt-3 h-1 w-full bg-[#2B1C16]/12 rounded-full overflow-hidden">
+              <div
+                key={`${activeDish.id}-${autoPlay}`}
+                className={`h-full bg-[#C93635] ${
+                  autoPlay ? 'animate-dish-progress' : 'w-full opacity-35'
+                }`}
+              />
             </div>
           </div>
-        </div>
 
-        {/* Interactive Smooth Pop-Out 11-Cuisine Mosaic */}
-        <div
-          onMouseEnter={() => setHoverPaused(true)}
-          onMouseLeave={() => setHoverPaused(false)}
-          className="mt-8 sm:mt-10 grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3 sm:gap-5"
-        >
-          {ALL_INDIA_DISHES.map((dish, idx) => {
-            const isPopped = idx === activeIndex;
-            return (
-              <Reveal key={dish.id} delayMs={(idx % 4) * 65}>
-                <button
-                  type="button"
-                  onClick={() => setActiveIndex(idx)}
-                  aria-pressed={isPopped}
-                  className={`group relative w-full h-full flex flex-col text-left bg-[#FFF9EE] overflow-hidden cursor-pointer border transition-all duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] ${
-                    isPopped
-                      ? '-translate-y-2.5 sm:-translate-y-3.5 scale-[1.04] sm:scale-[1.06] z-20 border-[#B91C1C] ring-2 ring-[#B91C1C] shadow-[0_24px_48px_-10px_rgba(185,28,28,0.34)] opacity-100'
-                      : 'translate-y-0 scale-100 border-[#34231F]/18 shadow-sm opacity-90 hover:opacity-100 hover:-translate-y-2 hover:scale-[1.03] hover:z-10 hover:border-[#B91C1C] hover:shadow-lg'
-                  }`}
-                >
-                  <div className="relative aspect-[4/3] w-full overflow-hidden bg-[#F5EBD6]">
-                    <SafeEditorialImage
-                      src={dish.image}
-                      alt={dish.imageAlt}
-                      cursorLabel={dish.regionTag}
-                      className={`transition-transform duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] ${
-                        isPopped ? 'scale-[1.1]' : 'scale-100 group-hover:scale-[1.08]'
-                      }`}
-                    />
-                    <div
-                      aria-hidden="true"
-                      className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#201A19]/65 via-transparent to-transparent"
-                    />
-                    <div className="absolute top-2.5 left-2.5 right-2.5 flex items-center justify-between gap-2">
-                      <span
-                        className={`px-2 py-0.5 text-[10px] sm:text-[11px] font-extrabold uppercase tracking-[0.1em] transition-colors duration-500 ${
-                          isPopped
-                            ? 'bg-[#B91C1C] text-[#FFF9EE]'
-                            : 'bg-[#FFF9EE]/95 text-[#201A19]'
-                        }`}
-                      >
-                        {dish.regionTag}
-                      </span>
-                      {isPopped && (
-                        <Sparkles
-                          className="w-4 h-4 text-[#F4CE65] drop-shadow"
-                          aria-hidden="true"
-                        />
-                      )}
-                    </div>
-                  </div>
+          <div className="lg:col-span-5 flex flex-col justify-between">
+            <div key={`text-${activeDish.id}`} className="animate-dish-text">
+              <p className="text-xs font-extrabold uppercase tracking-[0.16em] text-[#BD6845]">
+                Regional Spotlight · {String(activeIndex + 1).padStart(2, '0')} / {total}
+              </p>
+              <h3 className="mt-2 font-editorial text-3xl sm:text-4xl font-black text-[#2B1C16] leading-tight">
+                {activeDish.dishTitle}
+              </h3>
+              <p className="mt-3 text-sm sm:text-base text-[#4A3329] leading-relaxed">
+                {activeDish.tastingNote}
+              </p>
+              <p className="mt-3 text-xs font-bold uppercase tracking-[0.14em] text-[#286B50]">
+                Profile: {activeDish.flavourNote}
+              </p>
+            </div>
 
-                  <div className="flex-1 p-3 sm:p-4 flex flex-col justify-between">
-                    <div>
-                      <h3 className="font-editorial text-sm sm:text-base font-bold text-[#201A19] leading-snug">
-                        {dish.dishTitle}
-                      </h3>
-                      <p className="mt-1 text-[11px] sm:text-xs text-[#34231F]/85 leading-relaxed line-clamp-2">
-                        {dish.tastingNote}
-                      </p>
-                    </div>
-                    <p className="mt-2.5 pt-2 border-t border-[#34231F]/12 text-[10px] sm:text-[11px] font-bold uppercase tracking-[0.08em] text-[#B91C1C]">
-                      {dish.flavourNote}
-                    </p>
-                  </div>
-                </button>
-              </Reveal>
-            );
-          })}
+            {/* Regional Quick-Selector Chips */}
+            <div className="mt-8 pt-6 border-t border-[#2B1C16]/16 flex flex-wrap gap-2">
+              {ALL_INDIA_DISHES.map((dish, idx) => {
+                const isActive = idx === activeIndex;
+                return (
+                  <button
+                    key={dish.id}
+                    type="button"
+                    onClick={() => {
+                      setAutoPlay(false);
+                      setActiveIndex(idx);
+                    }}
+                    className={`min-h-[38px] px-3 py-1.5 rounded-lg text-xs font-bold border transition-colors cursor-pointer ${
+                      isActive
+                        ? 'bg-[#C93635] text-[#F8EEDB] border-[#C93635]'
+                        : 'bg-[#F8EEDB] text-[#2B1C16] border-[#2B1C16]/18 hover:border-[#C93635]'
+                    }`}
+                  >
+                    {dish.regionTag}
+                  </button>
+                );
+              })}
+            </div>
+          </div>
         </div>
       </div>
     </section>

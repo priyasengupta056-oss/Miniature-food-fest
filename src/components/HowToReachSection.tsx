@@ -483,20 +483,20 @@ export function HowToReachSection({ config }: HowToReachSectionProps) {
   return (
     <section
       id="how-to-reach"
-      className="bg-[#F5EBD6] text-[#201A19] border-b border-[#34231F]/15 overflow-x-clip"
+      className="bg-[#F5E8CC] text-[#2B1C16] border-b border-[#2B1C16]/15 overflow-x-clip"
     >
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 sm:py-20">
         {/* Clean Header */}
         <Reveal>
-          <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-4 pb-6 border-b border-[#34231F]/18">
+          <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-4 pb-6 border-b border-[#2B1C16]/18">
             <div className="max-w-3xl">
-              <p className="text-xs font-bold tracking-[0.18em] uppercase text-[#D93829]">
+              <p className="text-xs font-bold tracking-[0.18em] uppercase text-[#C93635]">
                 Live Venue Map · New Town, Kolkata
               </p>
-              <h2 className="mt-2 font-editorial font-black text-[clamp(1.9rem,4.4vw,3.2rem)] leading-[1.06] text-[#201A19] text-balance">
+              <h2 className="mt-2 font-editorial font-black text-[clamp(1.9rem,4.4vw,3.2rem)] leading-[1.06] text-[#2B1C16] text-balance">
                 Find Us at {config.venueName || EVENT_DESTINATION.venueTitle}
               </h2>
-              <p className="mt-2 text-sm sm:text-base text-[#34231F] leading-relaxed">
+              <p className="mt-2 text-sm sm:text-base text-[#4A3329] leading-relaxed">
                 Tap our glowing Mukhe Rochok logo marker for instant directions, inspect major
                 New Town landmarks, or toggle Kolkata&apos;s North, South, East &amp; West approach
                 roads right inside the map.
@@ -507,7 +507,7 @@ export function HowToReachSection({ config }: HowToReachSectionProps) {
               href={directDirectionsUrl}
               target="_blank"
               rel="noopener noreferrer"
-              className="w-full sm:w-auto min-h-[48px] inline-flex items-center justify-center gap-2 px-6 py-3.5 text-xs sm:text-sm font-extrabold uppercase tracking-[0.08em] bg-[#D93829] hover:bg-[#b82b1e] text-[#FFF9EE] rounded-xl shadow-md transition-colors whitespace-nowrap shrink-0"
+              className="w-full sm:w-auto min-h-[48px] inline-flex items-center justify-center gap-2 px-6 py-3.5 text-xs sm:text-sm font-extrabold uppercase tracking-[0.08em] bg-[#C93635] hover:bg-[#a62928] text-[#F8EEDB] rounded-xl shadow-md transition-colors whitespace-nowrap shrink-0"
             >
               <Navigation className="w-4 h-4 shrink-0" aria-hidden="true" />
               <span>NAVIGATE TO MUKHE ROCHOK</span>
@@ -535,10 +535,10 @@ export function HowToReachSection({ config }: HowToReachSectionProps) {
         {/* ONE SINGLE UNIFIED INTERACTIVE MAP */}
         <div
           id="how-to-reach-map"
-          className="mt-6 bg-[#FFF9EE] border-2 border-[#34231F]/22 rounded-2xl overflow-hidden shadow-2xl"
+          className="mt-6 bg-[#F8EEDB] border-2 border-[#2B1C16]/20 rounded-2xl overflow-hidden shadow-2xl"
         >
           {/* Integrated Map Control Bar */}
-          <div className="px-3.5 sm:px-5 py-3 bg-[#34231F] text-[#FFF9EE] flex flex-wrap items-center justify-between gap-2.5">
+          <div className="px-3.5 sm:px-5 py-3 bg-[#2B1C16] text-[#F8EEDB] flex flex-wrap items-center justify-between gap-2.5">
             {/* Kolkata Approach Roads & View Mode Switcher */}
             <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar max-w-full py-0.5">
               <button

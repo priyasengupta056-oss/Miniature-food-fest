@@ -75,10 +75,10 @@ export function SafeEditorialImage({
   if (errored || !src) {
     return (
       <div
-        className={`w-full h-full flex flex-col items-center justify-center bg-[#34231F] text-[#F5EBD6] p-6 text-center ${className}`}
+        className={`w-full h-full flex flex-col items-center justify-center bg-[#2B1C16] text-[#F5E8CC] p-6 text-center ${className}`}
       >
-        <Utensils className="w-6 h-6 text-[#F4CE65]" aria-hidden="true" />
-        <p className="mt-2 font-editorial text-lg font-bold text-[#FFF9EE]">{fallbackTitle}</p>
+        <Utensils className="w-6 h-6 text-[#F4D77E]" aria-hidden="true" />
+        <p className="mt-2 font-editorial text-lg font-bold text-[#F8EEDB]">{fallbackTitle}</p>
       </div>
     );
   }
@@ -159,12 +159,12 @@ export function CustomCursor() {
       aria-hidden="true"
       className={`pointer-events-none fixed top-0 left-0 z-[90] flex items-center justify-center rounded-full transition-[width,height,background-color,border-color] duration-150 ${
         label
-          ? 'w-16 h-16 bg-[#B91C1C] text-[#FFF9EE] border border-[#FFF9EE]/40 shadow-lg'
-          : 'w-7 h-7 border border-[#B91C1C]/70 bg-transparent'
+          ? 'w-16 h-16 bg-[#C93635] text-[#F8EEDB] border border-[#F8EEDB]/45 shadow-lg'
+          : 'w-7 h-7 border border-[#C93635]/65 bg-transparent'
       }`}
     >
       {label ? (
-        <span className="text-[10px] font-bold tracking-[0.12em] uppercase text-[#FFF9EE]">
+        <span className="text-[10px] font-bold tracking-[0.12em] uppercase text-[#F8EEDB]">
           {label}
         </span>
       ) : null}

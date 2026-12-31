@@ -51,9 +51,9 @@ export function OrganizerEditorModal({
             >
               Update Festival Placeholders
             </h2>
-            <p className="text-xs text-[#34231F]/80 mt-0.5">
-              Edit venue, Google Maps destination, ticketing link, contacts, and the{' '}
-              {draft.singers.length} singer profiles as announcements are finalised.
+            <p className="text-xs text-[#4A3329]/85 mt-0.5">
+              Edit venue, Google Maps destination, ticketing link, contacts, and concert artist
+              slots as announcements are finalised.
             </p>
           </div>
           <button
@@ -87,7 +87,7 @@ export function OrganizerEditorModal({
                 : 'bg-[#F5EBD6] text-[#34231F] border-[#34231F]/20'
             }`}
           >
-            {draft.singers.length} Concert Artists
+            Concert Artist Slots
           </button>
         </div>
 
@@ -272,7 +272,7 @@ export function OrganizerEditorModal({
               </button>
               <button
                 type="submit"
-                className="min-h-[42px] px-6 py-2.5 text-xs font-bold tracking-[0.06em] uppercase bg-[#B91C1C] hover:bg-[#7A1215] text-[#FFF9EE] cursor-pointer"
+                className="min-h-[42px] px-6 py-2.5 text-xs font-bold tracking-[0.06em] uppercase bg-[#C93635] hover:bg-[#a62928] text-[#F8EEDB] cursor-pointer"
               >
                 Save Changes
               </button>
