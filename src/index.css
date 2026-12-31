@@ -583,7 +583,10 @@
   .hero-marquee-chase,
   .hero-confetti-float,
   .hero-btn-shine,
-  .hero-dish-bob {
+  .hero-dish-bob,
+  .sky-bird-flight,
+  .sky-bird-wing-l,
+  .sky-bird-wing-r {
     animation: none !important;
   }
 
@@ -756,5 +759,64 @@
 
 .hero-dish-bob {
   animation: heroDishBob 4.2s ease-in-out infinite;
+}
+
+/* Distant dusk flock of birds gliding across the hero sky & fading into the background */
+@keyframes birdSkyGlide {
+  0% {
+    opacity: 0;
+    transform: translate3d(-10vw, 18px, 0) scale(1.08);
+  }
+  12% {
+    opacity: var(--bird-peak-opacity, 0.72);
+  }
+  58% {
+    opacity: calc(var(--bird-peak-opacity, 0.72) * 0.68);
+    transform: translate3d(28vw, -22px, 0) scale(0.66);
+  }
+  84% {
+    opacity: calc(var(--bird-peak-opacity, 0.72) * 0.24);
+    transform: translate3d(46vw, -38px, 0) scale(0.42);
+  }
+  100% {
+    opacity: 0;
+    transform: translate3d(58vw, -48px, 0) scale(0.28);
+  }
+}
+
+@keyframes birdWingFlapLeft {
+  0%, 100% {
+    transform: rotate(-16deg);
+  }
+  50% {
+    transform: rotate(22deg);
+  }
+}
+
+@keyframes birdWingFlapRight {
+  0%, 100% {
+    transform: rotate(16deg);
+  }
+  50% {
+    transform: rotate(-22deg);
+  }
+}
+
+.sky-bird-flight {
+  opacity: 0;
+  will-change: transform, opacity;
+  animation: birdSkyGlide var(--bird-duration, 18s) cubic-bezier(0.32, 0.04, 0.56, 0.96) infinite;
+}
+
+.sky-bird-wing-l {
+  transform-box: fill-box;
+  transform-origin: 100% 60%;
+  animation: birdWingFlapLeft var(--flap-speed, 0.85s) ease-in-out infinite;
+}
+
+.sky-bird-wing-r {
+  transform-box: fill-box;
+  transform-origin: 0% 60%;
+  animation: birdWingFlapRight var(--flap-speed, 0.85s) ease-in-out infinite;
 }
 

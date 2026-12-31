@@ -8,7 +8,6 @@ import {
   resetConfig,
   saveConfig,
 } from './data/festivalData';
-import { CustomCursor } from './components/EditorialPrimitives';
 import {
   GlobalSunsetScrollLayer,
   PortalZoomProvider,
@@ -99,7 +98,6 @@ function FestivalAppShell() {
   return (
     <div className="min-h-screen overflow-x-clip bg-[#F5E8CC] text-[#2B1C16] flex flex-col">
       <GlobalSunsetScrollLayer />
-      <CustomCursor />
       <Navbar onBookTickets={handleBookTickets} />
 
       <main className="flex-1 min-w-0">

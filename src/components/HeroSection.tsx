@@ -76,6 +76,21 @@ const AMBIENT_TUNGSTEN_POOLS = [
   { left: '77.8%', top: '3.5%', w: 16, h: 9, delay: '1.2s' },
 ];
 
+// Graceful dusk flock of birds flying diagonally across the open sky and fading into the horizon
+const SKY_BIRDS = [
+  { top: '12.5%', left: '16%', size: 28, duration: '17s', delay: '0s', flap: '0.78s', opacity: 0.72 },
+  { top: '14.5%', left: '13%', size: 23, duration: '17s', delay: '0.45s', flap: '0.9s', opacity: 0.65 },
+  { top: '11.2%', left: '19%', size: 20, duration: '17s', delay: '0.8s', flap: '0.82s', opacity: 0.58 },
+  { top: '16.5%', left: '10.5%', size: 19, duration: '17s', delay: '1.15s', flap: '0.72s', opacity: 0.54 },
+  { top: '15.2%', left: '22%', size: 16, duration: '17s', delay: '1.5s', flap: '0.94s', opacity: 0.48 },
+  { top: '19%', left: '15%', size: 15, duration: '17s', delay: '2.0s', flap: '0.86s', opacity: 0.42 },
+  // Second distant trailing sub-flock for continuous sky depth
+  { top: '13.8%', left: '14%', size: 21, duration: '21s', delay: '8.5s', flap: '0.88s', opacity: 0.56 },
+  { top: '16.2%', left: '11%', size: 17, duration: '21s', delay: '9.1s', flap: '0.76s', opacity: 0.48 },
+  { top: '12.4%', left: '17%', size: 14, duration: '21s', delay: '9.6s', flap: '0.92s', opacity: 0.4 },
+  { top: '18.2%', left: '19%', size: 12, duration: '21s', delay: '10.2s', flap: '0.84s', opacity: 0.34 },
+];
+
 export function HeroSection({
   config,
   onExploreFood,
@@ -169,7 +184,7 @@ export function HeroSection({
     <section
       ref={sectionRef}
       id="home"
-      className="relative w-full bg-[#3A0C0B] overflow-x-clip pt-16 sm:pt-0"
+      className="relative w-full bg-[#3A0C0B] overflow-x-clip pt-16 sm:pt-0 touch-pan-y"
     >
       {/* FULL-BLEED CARNIVAL HERO CANVAS WITH MULTI-LAYER LIVE GRAPHICS & ANIMATIONS */}
       <div
@@ -178,7 +193,7 @@ export function HeroSection({
           setParallax({ x: 0, y: 0 });
           setHoveredLabel(null);
         }}
-        className="relative w-full select-none overflow-hidden"
+        className="relative w-full select-none overflow-hidden touch-pan-y"
       >
         {/* Slightly Taller Seamless Title Bar Matching Original Burgundy Header */}
         <header
@@ -286,6 +301,59 @@ export function HeroSection({
           }}
           className="pointer-events-none absolute rounded-full mix-blend-screen"
         />
+
+        {/* LAYER 1B: Atmospheric Flock of Birds Flying Through the Dusk Sky & Fading Into the Background */}
+        <div
+          aria-hidden="true"
+          style={{
+            maskImage:
+              'linear-gradient(90deg, transparent 0%, black 12%, black 70%, transparent 94%), linear-gradient(180deg, transparent 0%, black 16%, black 78%, transparent 100%)',
+            WebkitMaskImage:
+              'linear-gradient(90deg, transparent 0%, black 12%, black 70%, transparent 94%)',
+          }}
+          className="pointer-events-none absolute inset-x-0 top-0 h-[36%] overflow-hidden z-[6]"
+        >
+          {SKY_BIRDS.map((bird, idx) => (
+            <div
+              key={`bird-${idx}`}
+              style={
+                {
+                  top: bird.top,
+                  left: bird.left,
+                  width: `${bird.size}px`,
+                  height: `${Math.round(bird.size * 0.55)}px`,
+                  '--bird-duration': bird.duration,
+                  '--bird-peak-opacity': bird.opacity,
+                  '--flap-speed': bird.flap,
+                  animationDelay: bird.delay,
+                } as CSSProperties
+              }
+              className="sky-bird-flight absolute"
+            >
+              <svg
+                viewBox="0 0 40 22"
+                fill="none"
+                className="w-full h-full overflow-visible"
+                aria-hidden="true"
+              >
+                {/* Left wing */}
+                <path
+                  d="M20 13 C15 6, 8 4, 2 8 C7 9, 13 11, 19.5 14.5 Z"
+                  fill="#2C1210"
+                  className="sky-bird-wing-l"
+                />
+                {/* Right wing */}
+                <path
+                  d="M20 13 C25 6, 32 4, 38 8 C33 9, 27 11, 20.5 14.5 Z"
+                  fill="#2C1210"
+                  className="sky-bird-wing-r"
+                />
+                {/* Subtle dusk body silhouette */}
+                <ellipse cx="20" cy="14" rx="2.6" ry="1.3" fill="#2C1210" />
+              </svg>
+            </div>
+          ))}
+        </div>
 
         {/* LAYER 2: Real Photographic Tungsten Halation Pools (Stalls, Carousel, Ferris Wheel & Button Backlight) */}
         <div aria-hidden="true" className="pointer-events-none absolute inset-0 overflow-hidden">
