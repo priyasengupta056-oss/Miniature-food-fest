@@ -76,19 +76,21 @@ const AMBIENT_TUNGSTEN_POOLS = [
   { left: '77.8%', top: '3.5%', w: 16, h: 9, delay: '1.2s' },
 ];
 
-// Graceful dusk flock of birds flying diagonally across the open sky and fading into the horizon
+// Flock entering from the far left-hand corner, gliding through "Small Bites." (19.6–43.2%, 22–30.4%),
+// and disappearing right behind the circular Mukh এ Rochok logo crest (center 71.2%, 39.1%).
 const SKY_BIRDS = [
-  { top: '12.5%', left: '16%', size: 28, duration: '17s', delay: '0s', flap: '0.78s', opacity: 0.72 },
-  { top: '14.5%', left: '13%', size: 23, duration: '17s', delay: '0.45s', flap: '0.9s', opacity: 0.65 },
-  { top: '11.2%', left: '19%', size: 20, duration: '17s', delay: '0.8s', flap: '0.82s', opacity: 0.58 },
-  { top: '16.5%', left: '10.5%', size: 19, duration: '17s', delay: '1.15s', flap: '0.72s', opacity: 0.54 },
-  { top: '15.2%', left: '22%', size: 16, duration: '17s', delay: '1.5s', flap: '0.94s', opacity: 0.48 },
-  { top: '19%', left: '15%', size: 15, duration: '17s', delay: '2.0s', flap: '0.86s', opacity: 0.42 },
-  // Second distant trailing sub-flock for continuous sky depth
-  { top: '13.8%', left: '14%', size: 21, duration: '21s', delay: '8.5s', flap: '0.88s', opacity: 0.56 },
-  { top: '16.2%', left: '11%', size: 17, duration: '21s', delay: '9.1s', flap: '0.76s', opacity: 0.48 },
-  { top: '12.4%', left: '17%', size: 14, duration: '21s', delay: '9.6s', flap: '0.92s', opacity: 0.4 },
-  { top: '18.2%', left: '19%', size: 12, duration: '21s', delay: '10.2s', flap: '0.84s', opacity: 0.34 },
+  // Primary V-formation flock
+  { top: '12.5%', left: '-3.5%', size: 28, duration: '15s', delay: '0s', flap: '0.74s', opacity: 0.72, midX: '32vw', midY: '6.2vw', endX: '64vw', endY: '11.4vw', vanishX: '74vw', vanishY: '13.2vw' },
+  { top: '14.8%', left: '-5.0%', size: 24, duration: '15s', delay: '0.35s', flap: '0.86s', opacity: 0.66, midX: '33vw', midY: '5.5vw', endX: '65vw', endY: '10.6vw', vanishX: '75vw', vanishY: '12.2vw' },
+  { top: '11.0%', left: '-4.2%', size: 21, duration: '15s', delay: '0.68s', flap: '0.78s', opacity: 0.6, midX: '31vw', midY: '7.4vw', endX: '63vw', endY: '13.0vw', vanishX: '74vw', vanishY: '14.8vw' },
+  { top: '16.5%', left: '-6.0%', size: 19, duration: '15s', delay: '1.0s', flap: '0.7s', opacity: 0.56, midX: '35vw', midY: '4.6vw', endX: '67vw', endY: '9.4vw', vanishX: '77vw', vanishY: '11.2vw' },
+  { top: '13.6%', left: '-6.8%', size: 17, duration: '15s', delay: '1.35s', flap: '0.9s', opacity: 0.5, midX: '34vw', midY: '6.6vw', endX: '66vw', endY: '11.8vw', vanishX: '76vw', vanishY: '13.4vw' },
+  { top: '18.0%', left: '-4.5%', size: 15, duration: '15s', delay: '1.75s', flap: '0.82s', opacity: 0.45, midX: '33vw', midY: '4.2vw', endX: '64vw', endY: '8.8vw', vanishX: '75vw', vanishY: '10.2vw' },
+  // Second trailing flock for continuous cinematic motion
+  { top: '13.0%', left: '-4.0%', size: 22, duration: '17s', delay: '7.2s', flap: '0.82s', opacity: 0.58, midX: '32vw', midY: '6.4vw', endX: '64vw', endY: '11.5vw', vanishX: '75vw', vanishY: '13.4vw' },
+  { top: '15.8%', left: '-5.6%', size: 18, duration: '17s', delay: '7.7s', flap: '0.75s', opacity: 0.52, midX: '34vw', midY: '5.2vw', endX: '66vw', endY: '10.2vw', vanishX: '76vw', vanishY: '12.0vw' },
+  { top: '11.8%', left: '-5.2%', size: 15, duration: '17s', delay: '8.2s', flap: '0.92s', opacity: 0.44, midX: '32vw', midY: '7.0vw', endX: '64vw', endY: '12.4vw', vanishX: '75vw', vanishY: '14.0vw' },
+  { top: '17.4%', left: '-6.4%', size: 13, duration: '17s', delay: '8.6s', flap: '0.84s', opacity: 0.38, midX: '35vw', midY: '4.8vw', endX: '67vw', endY: '9.6vw', vanishX: '77vw', vanishY: '11.0vw' },
 ];
 
 export function HeroSection({
@@ -302,57 +304,76 @@ export function HeroSection({
           className="pointer-events-none absolute rounded-full mix-blend-screen"
         />
 
-        {/* LAYER 1B: Atmospheric Flock of Birds Flying Through the Dusk Sky & Fading Into the Background */}
+        {/* LAYER 1B: Birds Entering From Left Corner, Gliding Through "Small Bites." Background & Vanishing Behind the Logo Crest */}
         <div
           aria-hidden="true"
           style={{
+            // Carve out an exact feathered ellipse right over the giant circular Mukh এ Rochok logo (71.2%, 39.1%)
+            // so every bird vanishes cleanly *behind* the logo on all screen sizes.
             maskImage:
-              'linear-gradient(90deg, transparent 0%, black 12%, black 70%, transparent 94%), linear-gradient(180deg, transparent 0%, black 16%, black 78%, transparent 100%)',
+              'radial-gradient(ellipse 11.4% 23.2% at 71.2% 39.1%, transparent 0%, transparent 90%, black 100%)',
             WebkitMaskImage:
-              'linear-gradient(90deg, transparent 0%, black 12%, black 70%, transparent 94%)',
+              'radial-gradient(ellipse 11.4% 23.2% at 71.2% 39.1%, transparent 0%, transparent 90%, black 100%)',
           }}
-          className="pointer-events-none absolute inset-x-0 top-0 h-[36%] overflow-hidden z-[6]"
+          className="pointer-events-none absolute inset-0 overflow-hidden z-[6]"
         >
-          {SKY_BIRDS.map((bird, idx) => (
-            <div
-              key={`bird-${idx}`}
-              style={
-                {
-                  top: bird.top,
-                  left: bird.left,
-                  width: `${bird.size}px`,
-                  height: `${Math.round(bird.size * 0.55)}px`,
-                  '--bird-duration': bird.duration,
-                  '--bird-peak-opacity': bird.opacity,
-                  '--flap-speed': bird.flap,
-                  animationDelay: bird.delay,
-                } as CSSProperties
-              }
-              className="sky-bird-flight absolute"
-            >
-              <svg
-                viewBox="0 0 40 22"
-                fill="none"
-                className="w-full h-full overflow-visible"
-                aria-hidden="true"
+          {/* Subtle secondary softening right over bright "Small Bites." headline letters so birds read behind the text */}
+          <div
+            style={{
+              maskImage:
+                'radial-gradient(ellipse 13.5% 5.5% at 31.4% 26.2%, rgba(0,0,0,0.28) 0%, rgba(0,0,0,0.45) 68%, rgba(0,0,0,1) 100%)',
+              WebkitMaskImage:
+                'radial-gradient(ellipse 13.5% 5.5% at 31.4% 26.2%, rgba(0,0,0,0.28) 0%, rgba(0,0,0,0.45) 68%, rgba(0,0,0,1) 100%)',
+            }}
+            className="relative w-full h-full"
+          >
+            {SKY_BIRDS.map((bird, idx) => (
+              <div
+                key={`bird-${idx}`}
+                style={
+                  {
+                    top: bird.top,
+                    left: bird.left,
+                    width: `${bird.size}px`,
+                    height: `${Math.round(bird.size * 0.55)}px`,
+                    '--bird-duration': bird.duration,
+                    '--bird-peak-opacity': bird.opacity,
+                    '--flap-speed': bird.flap,
+                    '--bird-mid-x': bird.midX,
+                    '--bird-mid-y': bird.midY,
+                    '--bird-end-x': bird.endX,
+                    '--bird-end-y': bird.endY,
+                    '--bird-vanish-x': bird.vanishX,
+                    '--bird-vanish-y': bird.vanishY,
+                    animationDelay: bird.delay,
+                  } as CSSProperties
+                }
+                className="sky-bird-flight absolute"
               >
-                {/* Left wing */}
-                <path
-                  d="M20 13 C15 6, 8 4, 2 8 C7 9, 13 11, 19.5 14.5 Z"
-                  fill="#2C1210"
-                  className="sky-bird-wing-l"
-                />
-                {/* Right wing */}
-                <path
-                  d="M20 13 C25 6, 32 4, 38 8 C33 9, 27 11, 20.5 14.5 Z"
-                  fill="#2C1210"
-                  className="sky-bird-wing-r"
-                />
-                {/* Subtle dusk body silhouette */}
-                <ellipse cx="20" cy="14" rx="2.6" ry="1.3" fill="#2C1210" />
-              </svg>
-            </div>
-          ))}
+                <svg
+                  viewBox="0 0 40 22"
+                  fill="none"
+                  className="w-full h-full overflow-visible"
+                  aria-hidden="true"
+                >
+                  {/* Left wing */}
+                  <path
+                    d="M20 13 C15 6, 8 4, 2 8 C7 9, 13 11, 19.5 14.5 Z"
+                    fill="#2C1210"
+                    className="sky-bird-wing-l"
+                  />
+                  {/* Right wing */}
+                  <path
+                    d="M20 13 C25 6, 32 4, 38 8 C33 9, 27 11, 20.5 14.5 Z"
+                    fill="#2C1210"
+                    className="sky-bird-wing-r"
+                  />
+                  {/* Subtle dusk body silhouette */}
+                  <ellipse cx="20" cy="14" rx="2.6" ry="1.3" fill="#2C1210" />
+                </svg>
+              </div>
+            ))}
+          </div>
         </div>
 
         {/* LAYER 2: Real Photographic Tungsten Halation Pools (Stalls, Carousel, Ferris Wheel & Button Backlight) */}

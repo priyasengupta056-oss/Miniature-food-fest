@@ -761,26 +761,30 @@
   animation: heroDishBob 4.2s ease-in-out infinite;
 }
 
-/* Distant dusk flock of birds gliding across the hero sky & fading into the background */
-@keyframes birdSkyGlide {
+/* Dusk flock flying from the left-hand corner, through Small Bites background, and vanishing behind the logo */
+@keyframes birdCornerToLogo {
   0% {
     opacity: 0;
-    transform: translate3d(-10vw, 18px, 0) scale(1.08);
+    transform: translate3d(0%, 0%, 0) scale(1.06);
   }
-  12% {
+  8% {
     opacity: var(--bird-peak-opacity, 0.72);
   }
-  58% {
-    opacity: calc(var(--bird-peak-opacity, 0.72) * 0.68);
-    transform: translate3d(28vw, -22px, 0) scale(0.66);
+  42% {
+    opacity: calc(var(--bird-peak-opacity, 0.72) * 0.78);
+    transform: translate3d(var(--bird-mid-x, 30vw), var(--bird-mid-y, 7vw), 0) scale(0.84);
   }
-  84% {
-    opacity: calc(var(--bird-peak-opacity, 0.72) * 0.24);
-    transform: translate3d(46vw, -38px, 0) scale(0.42);
+  74% {
+    opacity: calc(var(--bird-peak-opacity, 0.72) * 0.62);
+    transform: translate3d(var(--bird-end-x, 66vw), var(--bird-end-y, 13vw), 0) scale(0.56);
+  }
+  90% {
+    opacity: calc(var(--bird-peak-opacity, 0.72) * 0.25);
+    transform: translate3d(var(--bird-vanish-x, 76vw), var(--bird-vanish-y, 15vw), 0) scale(0.42);
   }
   100% {
     opacity: 0;
-    transform: translate3d(58vw, -48px, 0) scale(0.28);
+    transform: translate3d(var(--bird-vanish-x, 78vw), var(--bird-vanish-y, 15.5vw), 0) scale(0.36);
   }
 }
 
@@ -789,7 +793,7 @@
     transform: rotate(-16deg);
   }
   50% {
-    transform: rotate(22deg);
+    transform: rotate(24deg);
   }
 }
 
@@ -798,25 +802,25 @@
     transform: rotate(16deg);
   }
   50% {
-    transform: rotate(-22deg);
+    transform: rotate(-24deg);
   }
 }
 
 .sky-bird-flight {
   opacity: 0;
   will-change: transform, opacity;
-  animation: birdSkyGlide var(--bird-duration, 18s) cubic-bezier(0.32, 0.04, 0.56, 0.96) infinite;
+  animation: birdCornerToLogo var(--bird-duration, 15s) cubic-bezier(0.36, 0.06, 0.62, 0.94) infinite;
 }
 
 .sky-bird-wing-l {
   transform-box: fill-box;
   transform-origin: 100% 60%;
-  animation: birdWingFlapLeft var(--flap-speed, 0.85s) ease-in-out infinite;
+  animation: birdWingFlapLeft var(--flap-speed, 0.8s) ease-in-out infinite;
 }
 
 .sky-bird-wing-r {
   transform-box: fill-box;
   transform-origin: 0% 60%;
-  animation: birdWingFlapRight var(--flap-speed, 0.85s) ease-in-out infinite;
+  animation: birdWingFlapRight var(--flap-speed, 0.8s) ease-in-out infinite;
 }
 
